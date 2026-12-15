@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Novo Estilo — Portal do Condomínio</title>
+
+  <!-- CONFIGURAÇÃO PWA NATIVA (ANDROID & APPLE / iOS) -->
+  <meta name="application-name" content="Novo Estilo" />
+  <meta name="apple-mobile-web-app-title" content="Novo Estilo" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#312e81" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen w-full font-sans">
+
+  <!-- MODAL DE ACESSO DA ADMINISTRAÇÃO -->
+  <div id="modalAdmin" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-indigo-900 mb-1">Acesso Administração</h3>
+      <p class="text-xs text-slate-500 mb-4">Condomínio Novo Estilo — Informe a senha administrativa</p>
+      <input type="password" id="inputSenhaAdmin" placeholder="Senha da Administração"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm mb-2 focus:ring-2 focus:ring-indigo-500 outline-none" />
+      <p id="erroSenhaAdmin" class="hidden text-xs text-red-600 font-semibold mb-3">Senha incorreta.</p>
+      <div class="flex justify-end gap-2 mt-3">
+        <button type="button" onclick="fecharModalAdmin()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmarLoginAdmin()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+          Entrar como Adm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISUAL DE CONFIRMAÇÃO PARA DESFAZER RESERVA -->
+  <div id="modalCancelar" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-red-700 mb-2">Desfazer Reserva</h3>
+      <p id="textoModalCancelar" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" onclick="fecharModalCancelar()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          Voltar
+        </button>
+        <button type="button" onclick="executarExclusaoConfirmada()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
+          Sim, Desfazer Reserva
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE LEITURA RÁPIDA DAS REGRAS -->
+  <div id="modalRegras" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200">
+      <div class="px-4 py-3 border-b flex items-center justify-between bg-indigo-900 text-white rounded-t-2xl">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold">Normas de Utilização do Salão de Festas</h3>
+          <p class="text-xs text-indigo-200">Condomínio Ed. Res. Novo Estilo</p>
+        </div>
+        <button type="button" onclick="fecharModalRegras()" class="text-indigo-200 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="conteudoModalRegras" class="p-4 overflow-y-auto space-y-3 text-xs text-slate-700 leading-relaxed"></div>
+      <div class="px-4 py-3 border-t bg-slate-50 rounded-b-2xl flex justify-end">
+        <button type="button" onclick="fecharModalRegras()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+          Li e estou ciente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE INSTRUÇÕES PARA INSTALAR NO CELULAR (iOS / ANDROID) -->
+  <div id="modalInstalarApp" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-bold text-indigo-900">Instalar App no Celular</h3>
+        <button type="button" onclick="document.getElementById('modalInstalarApp').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-700 space-y-2.5 leading-relaxed">
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="font-bold text-emerald-900 mb-1">🤖 No Android (Chrome):</p>
+          <p>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+          <p class="font-bold text-indigo-900 mb-1">🍎 No iPhone / Apple (Safari):</p>
+          <p>Toque no ícone <strong>Compartilhar (□↑)</strong> na barra inferior do Safari e selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="document.getElementById('modalInstalarApp').classList.add('hidden')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO EM TELA CHEIA COM LOGOTIPO DA ÁRVORE -->
+  <header class="bg-indigo-900 text-white shadow-md w-full no-print">
+    <div class="w-full px-3 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Emblema SVG da Árvore do Condomínio Novo Estilo -->
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-1.5 shadow-md border-2 border-emerald-400 flex items-center justify-center shrink-0" title="Condomínio Ed. Res. Novo Estilo">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 84 Q50 76 88 84 Q70 91 30 91 Z" fill="#15803d"/>
+            <path d="M25 82 L24 66 M28 82 L29 65" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="26" cy="59" r="13" fill="#166534"/>
+            <circle cx="22" cy="57" r="8" fill="#22c55e" opacity="0.45"/>
+            <path d="M55 83 L53 56 M59 83 L59 54 M62 83 L71 58" stroke="#3f2305" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="39" r="26" fill="#14532d"/>
+            <circle cx="52" cy="34" r="16" fill="#15803d"/>
+            <circle cx="67" cy="41" r="14" fill="#166534"/>
+            <circle cx="55" cy="27" r="10" fill="#22c55e" opacity="0.35"/>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight leading-tight">Condomínio Ed. Res. Novo Estilo</h1>
+          <p class="text-indigo-200 text-xs sm:text-sm">Salão de Festas • Manutenção Predial • Ouvidoria</p>
+        </div>
+      </div>
+
+      <!-- SELETOR DE IDENTIFICAÇÃO DO USUÁRIO + INSTALAÇÃO APP -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="flex items-center justify-between sm:justify-start gap-2 bg-indigo-950/70 border border-indigo-700 px-3 py-1.5 rounded-xl">
+          <span class="text-xs text-indigo-200 font-medium whitespace-nowrap">Identificação:</span>
+          <select id="selectUsuarioAtivo" onchange="alterarUsuarioAtivo(this.value)"
+            class="bg-indigo-800 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 border border-indigo-600 focus:outline-none w-full sm:w-auto">
+            <option value="">Selecione seu Apto...</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-start gap-2">
+          <div class="flex items-center gap-2 text-xs bg-indigo-800/80 px-3 py-1.5 rounded-full">
+            <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="syncStatus">Conectando...</span>
+          </div>
+
+          <button type="button" id="btnInstalarApp" onclick="acionarInstalacaoApp()"
+            class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-full shadow-sm transition whitespace-nowrap">
+            📲 Instalar App
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full px-2 sm:px-6 py-3 sm:py-6 space-y-4">
+
+    <!-- AVISO DE IDENTIFICAÇÃO PENDENTE -->
+    <div id="bannerIdentificacao" class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
+      <div class="text-xs sm:text-sm text-amber-900">
+        <strong>Bem-vindo!</strong> Selecione o número do seu <strong>Apartamento</strong> no topo da página para reservar o salão, abrir chamados de manutenção ou enviar mensagens à administração.
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO DE ABAS (6 MÓDULOS) -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
+      <button onclick="mudarAba('calendario')" id="tab-calendario" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
+        1. Salão / Reserva
+      </button>
+      <button onclick="mudarAba('checkin')" id="tab-checkin" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+        2. Check-in / Cancelar
+      </button>
+      <button onclick="mudarAba('relatorio')" id="tab-relatorio" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+        3. Relatório Salão
+      </button>
+      <button onclick="mudarAba('regras')" id="tab-regras" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+        4. Regras do Salão
+      </button>
+      <button onclick="mudarAba('manutencao')" id="tab-manutencao" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+        5. Manutenção Predial
+      </button>
+      <button onclick="mudarAba('ouvidoria')" id="tab-ouvidoria" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+        6. Críticas e Sugestões
+      </button>
+    </nav>
+
+    <!-- ABA 1: CALENDÁRIO + NOVA RESERVA -->
+    <section id="sec-calendario" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="alterarMes(-1)" id="btnPrevMes" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium disabled:opacity-40">
+            ◀ Ant.
+          </button>
+          <h2 id="tituloMes" class="text-base sm:text-lg font-bold text-slate-800 capitalize">Dezembro 2026</h2>
+          <button onclick="alterarMes(1)" id="btnNextMes" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium disabled:opacity-40">
+            Próx. ▶
+          </button>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500 uppercase pb-1.5 border-b">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+
+        <div id="gradeCalendario" class="grid grid-cols-7 gap-1 sm:gap-1.5 mt-2"></div>
+
+        <div class="flex flex-wrap gap-3 mt-3 pt-2.5 border-t text-[11px] text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-400"></span> Livre</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-400"></span> Reservado</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-100 border border-blue-400"></span> Em Uso</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 border border-slate-400"></span> Concluído</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <div class="border-t-4 border-indigo-600 -mt-4 sm:-mt-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-4 bg-indigo-50/40 rounded-t-xl sm:rounded-t-2xl">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">Solicitar Nova Reserva</h3>
+          <p class="text-xs text-slate-500">Taxa de utilização: R$ 80,00 (lançada no próximo boleto)</p>
+        </div>
+
+        <form id="formReserva" onsubmit="registrarReserva(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data do Evento *</label>
+            <input type="date" id="resData" min="2026-12-01" max="2027-12-31" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unidade (Apartamento) *</label>
+            <select id="resUnidade" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-100 disabled:font-bold">
+              <option value="">Selecione no topo seu apartamento...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Responsável pela Reserva (Condômino) *</label>
+            <input type="text" id="resResponsavel" placeholder="Nome completo do morador" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Telefone *</label>
+              <input type="tel" id="resTelefone" placeholder="(13) 99999-9999" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Finalidade (Art. 2º) *</label>
+              <select id="resFinalidade" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Aniversário / Batizado">Aniversário / Batizado</option>
+                <option value="Confraternização entre moradores">Confraternização entre moradores</option>
+                <option value="Casamento (condômino/filho)">Casamento (condômino/filho)</option>
+                <option value="Reunião do condomínio">Reunião do condomínio</option>
+                <option value="Demais eventos">Demais eventos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+            <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" required class="mt-0.5 rounded text-indigo-600" />
+              <span>Declaro estar ciente das normas de utilização do Salão de Festas (som até 23h, encerramento às 24h, vistorias e taxa de R$ 80,00).</span>
+            </label>
+            <div class="pl-5">
+              <button type="button" onclick="abrirModalRegras()" class="text-xs font-bold text-indigo-600 hover:underline">
+                📄 Ler regulamento completo (Art. 1º ao 8º)
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btnSalvarReserva"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+            Confirmar Reserva
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA 2: CHECK-IN, CHECK-OUT E CANCELAMENTO -->
+    <section id="sec-checkin" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-base sm:text-lg font-bold text-blue-900 mb-1">Check-in (Vistoria Inicial)</h3>
+        <p class="text-xs text-slate-500 mb-4">Art. 6º — Vistoria prévia do local e equipamentos</p>
+        <form onsubmit="registrarCheckin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Selecione a Reserva *</label>
+            <select id="selectCheckin" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data e Hora da Retirada *</label>
+            <input type="datetime-local" id="horaCheckin" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Condições do Local / Conferido por *</label>
+            <input type="text" id="obsCheckin" placeholder="Ex: Local e equipamentos OK - Síndico" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+            Registrar Check-in
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-base sm:text-lg font-bold text-emerald-900 mb-1">Check-out (Inspeção Final)</h3>
+        <p class="text-xs text-slate-500 mb-4">Art. 6º — Inspeção pós-evento e devolução</p>
+        <form onsubmit="registrarCheckout(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Reserva em Uso *</label>
+            <select id="selectCheckout" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data e Hora da Devolução *</label>
+            <input type="datetime-local" id="horaCheckout" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="space-y-1.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border">
+            <label class="flex items-center gap-2"><input type="checkbox" required /> Encerrado até 24h00 / limpeza OK</label>
+            <label class="flex items-center gap-2"><input type="checkbox" required /> Local e equipamentos sem avarias</label>
+            <label class="flex items-center gap-2"><input type="checkbox" required /> Chaves devolvidas</label>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ocorrências ou Avarias (Art. 6º)</label>
+            <input type="text" id="obsCheckout" placeholder="Nenhuma ocorrência" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+            Registrar Check-out
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-red-200">
+        <h3 class="text-base sm:text-lg font-bold text-red-800 mb-1">Desfazer Reserva</h3>
+        <p class="text-xs text-slate-500 mb-4">Disponível apenas para a unidade titular ou Adm</p>
+        <form onsubmit="cancelarReservaForm(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Suas Reservas Ativas *</label>
+            <select id="selectCancelar" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-800">
+            Por segurança, cada apartamento visualiza e pode desfazer apenas as próprias reservas (ou a Administração do Condomínio Novo Estilo).
+          </div>
+          <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+            Desfazer / Cancelar Reserva
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA 3: RELATÓRIO MENSAL PARA ADMINISTRAÇÃO -->
+    <section id="sec-relatorio" class="hidden bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">Relatório Mensal — Salão de Festas</h3>
+          <p class="text-xs text-slate-500">Consolidado de reservas, vistorias, taxa de R$ 80,00 e ocorrências</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <select id="filtroMesRelatorio" onchange="renderRelatorio()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white"></select>
+          <button onclick="copiarRelatorio()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg">
+            Copiar Texto p/ E-mail
+          </button>
+          <button onclick="window.print()" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto mt-4">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 text-[11px] uppercase">
+              <th class="p-2.5 border-b">Data</th>
+              <th class="p-2.5 border-b">Apto</th>
+              <th class="p-2.5 border-b">Responsável</th>
+              <th class="p-2.5 border-b">Status</th>
+              <th class="p-2.5 border-b">Check-in / Out</th>
+              <th class="p-2.5 border-b">Ocorrências</th>
+              <th class="p-2.5 border-b no-print">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaRelatorio" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 4: REGRAS DE UTILIZAÇÃO DO SALÃO DE FESTAS -->
+    <section id="sec-regras" class="hidden bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-indigo-950">Condomínio Ed. Res. Novo Estilo</h2>
+          <p class="text-xs sm:text-sm font-semibold text-indigo-700">Normas de Utilização do Salão de Festas</p>
+        </div>
+        <button type="button" onclick="window.print()" class="no-print px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg self-start sm:self-auto">
+          Imprimir / Salvar PDF das Regras
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase text-indigo-600">Som e Porta</div>
+          <div class="text-sm font-bold text-slate-800 mt-0.5">Até às 23h00</div>
+          <p class="text-xs text-slate-600 mt-1">Após 23h00, proibido qualquer aparelho de som e a porta deve ficar fechada.</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase text-amber-700">Encerramento</div>
+          <div class="text-sm font-bold text-slate-800 mt-0.5">Até às 24h00</div>
+          <p class="text-xs text-slate-600 mt-1">Às 24h00 a festa deve estar totalmente encerrada.</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase text-emerald-700">Taxa de Utilização</div>
+          <div class="text-sm font-bold text-slate-800 mt-0.5">R$ 80,00</div>
+          <p class="text-xs text-slate-600 mt-1">Descontada no próximo boleto de condomínio do apto responsável.</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase text-rose-700">Portaria / Convidados</div>
+          <div class="text-sm font-bold text-slate-800 mt-0.5">Interfone até 22h00</div>
+          <p class="text-xs text-slate-600 mt-1">Após 22h00, recepção pessoalmente; porta social permanece trancada.</p>
+        </div>
+      </div>
+
+      <div id="containerArtigosRegras" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-700 leading-relaxed"></div>
+
+      <div class="bg-slate-900 text-white rounded-xl p-4 text-xs leading-relaxed space-y-1.5">
+        <p class="font-semibold text-amber-300">
+          Nenhum dos solicitantes poderá alegar desconhecimento de qualquer dos itens contidos neste comunicado, que deverá ser afixado no salão, ou enviado a cada condômino.
+        </p>
+        <p class="text-slate-300 italic">
+          "QUALQUER DÚVIDA GERADA PELA INTERPRETAÇÃO E/OU NÃO CONTEMPLADA NESTE, A PALAVRA SERÁ DO SÍNDICO" — SÍNDICO.
+        </p>
+      </div>
+    </section>
+
+    <!-- ABA 5: CHAMADOS DE MANUTENÇÃO PREDIAL -->
+    <section id="sec-manutencao" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <div class="border-t-4 border-amber-500 -mt-4 sm:-mt-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-4 bg-amber-50/50 rounded-t-xl sm:rounded-t-2xl">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">Abrir Chamado de Manutenção</h3>
+          <p class="text-xs text-slate-500">Solicite reparos nas áreas comuns, iluminação, portões e acessos</p>
+        </div>
+
+        <form onsubmit="registrarManutencao(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria do Serviço *</label>
+            <select id="manCategoria" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="Iluminação / Lâmpada Queimada">Iluminação / Substituição de Lâmpada</option>
+              <option value="Sensor de Presença / Fotocélula">Sensor de Presença / Fotocélula</option>
+              <option value="Cadastro de Tag de Acesso / Chaveiro">Cadastro / Reparo de Tag de Acesso</option>
+              <option value="Controle / Portão Automático">Controle / Portão Automático (Garagem/Social)</option>
+              <option value="Interfone / Fechadura Eletromagnética">Interfone / Fechadura Eletromagnética</option>
+              <option value="Hidráulica / Vazamento / Torneira">Hidráulica / Vazamento / Registro</option>
+              <option value="Elétrica / Disjuntor / Tomada">Elétrica / Disjuntor / Tomada Área Comum</option>
+              <option value="Limpeza / Conservação / Jardinagem">Limpeza / Conservação / Jardinagem</option>
+              <option value="Segurança / CFTV / Câmeras">Segurança / CFTV / Câmeras</option>
+              <option value="Salão de Festas / Churrasqueira">Salão de Festas / Mobiliário / Eletros</option>
+              <option value="Outros Reparos Prediais">Outros Reparos Prediais</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Local Exato *</label>
+              <input type="text" id="manLocal" placeholder="Ex: Hall 2º andar, Garagem, Portão" required
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Prioridade *</label>
+              <select id="manUrgencia" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                <option value="Normal">Normal (Rotina)</option>
+                <option value="Alta">Alta (Segurança / Acesso)</option>
+                <option value="Emergência">Emergência (Vazamento / Risco)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Seu Nome (Solicitante) *</label>
+            <input type="text" id="manSolicitante" placeholder="Nome do morador" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição Detalhada *</label>
+            <textarea id="manDescricao" rows="3" placeholder="Descreva o problema ou dados da tag/controle para cadastro..." required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+            Registrar Chamado de Manutenção
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">Quadro de Manutenção Predial</h3>
+            <p class="text-xs text-slate-500">Acompanhe os pedidos em aberto e concluídos no condomínio</p>
+          </div>
+          <select id="filtroStatusManutencao" onchange="renderManutencao()" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+            <option value="ATIVOS">Abertos e Em Andamento</option>
+            <option value="TODOS">Todos os Chamados</option>
+            <option value="Concluído">Apenas Concluídos</option>
+          </select>
+        </div>
+
+        <div id="listaChamadosManutencao" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ABA 6: OUVIDORIA (CRÍTICAS, SUGESTÕES E RECLAMAÇÕES — EXCLUSIVO ADM) -->
+    <section id="sec-ouvidoria" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <div class="border-t-4 border-emerald-600 -mt-4 sm:-mt-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-4 bg-emerald-50/50 rounded-t-xl sm:rounded-t-2xl">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">Canal Direto com a Administração</h3>
+          <p class="text-xs text-slate-600">Críticas, sugestões e reclamações — <strong>leitura restrita somente ao Adm</strong></p>
+        </div>
+
+        <form onsubmit="registrarOuvidoria(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Manifestação *</label>
+            <select id="ouvTipo" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="Sugestão de Melhoria">💡 Sugestão de Melhoria</option>
+              <option value="Reclamação">⚠️ Reclamação</option>
+              <option value="Crítica Construtiva">📝 Crítica Construtiva</option>
+              <option value="Elogio / Reconhecimento">👏 Elogio / Reconhecimento</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Assunto *</label>
+            <input type="text" id="ouvAssunto" placeholder="Ex: Barulho, Garagem, Limpeza, Melhoria..." required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Seu Nome (opcional)</label>
+            <input type="text" id="ouvRemetente" placeholder="Deixe em branco se preferir"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mensagem para a Administração *</label>
+            <textarea id="ouvMensagem" rows="4" placeholder="Escreva sua sugestão, crítica ou reclamação com detalhes..." required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+          </div>
+
+          <label class="flex items-start gap-2 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border cursor-pointer">
+            <input type="checkbox" id="ouvAnonimo" class="mt-0.5 rounded text-emerald-600" />
+            <span>Enviar de forma <strong>confidencial (anônima)</strong> — não registrar o número do meu apartamento nesta mensagem.</span>
+          </label>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+            Enviar Mensagem Privada ao Adm
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+        <div class="pb-3 mb-4 border-b flex items-center justify-between">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">Caixa de Entrada — Administração</h3>
+            <p class="text-xs text-slate-500">Visível exclusivamente mediante senha administrativa</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">🔒 Área Restrita</span>
+        </div>
+
+        <div id="painelOuvidoria"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzYur8ubCIuZgh-2X5ZFl6_llWw-V8KxD6XAeYcceP9B0Ayz1-S5OKyF4ufnOVh1iDDXw/exec';
+    const SENHA_ADMIN = 'novoestilo2026';
+
+    const UNIDADES = [11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 31, 32, 33, 34, 35, 36];
+    const MESES_PERMITIDOS = [
+      { ano: 2026, mes: 11, label: 'Dezembro 2026', chave: '2026-12' },
+      { ano: 2027, mes: 0,  label: 'Janeiro 2027',  chave: '2027-01' },
+      { ano: 2027, mes: 1,  label: 'Fevereiro 2027',chave: '2027-02' },
+      { ano: 2027, mes: 2,  label: 'Março 2027',    chave: '2027-03' },
+      { ano: 2027, mes: 3,  label: 'Abril 2027',    chave: '2027-04' },
+      { ano: 2027, mes: 4,  label: 'Maio 2027',     chave: '2027-05' },
+      { ano: 2027, mes: 5,  label: 'Junho 2027',    chave: '2027-06' },
+      { ano: 2027, mes: 6,  label: 'Julho 2027',    chave: '2027-07' },
+      { ano: 2027, mes: 7,  label: 'Agosto 2027',   chave: '2027-08' },
+      { ano: 2027, mes: 8,  label: 'Setembro 2027', chave: '2027-09' },
+      { ano: 2027, mes: 9,  label: 'Outubro 2027',  chave: '2027-10' },
+      { ano: 2027, mes: 10, label: 'Novembro 2027', chave: '2027-11' },
+      { ano: 2027, mes: 11, label: 'Dezembro 2027', chave: '2027-12' }
+    ];
+
+    const ARTIGOS_REGIMENTO = [
+      {
+        titulo: 'ART. 1º — FINALIDADE',
+        conteudo: `
+          <p>O salão de festas tem por objetivo sua utilização para reuniões do condomínio, festividades e recepções dos moradores. Em nenhuma hipótese poderá ser cedido para fins:</p>
+          <ul class="list-disc pl-5 mt-1.5 font-semibold text-red-700 space-y-0.5">
+            <li>POLÍTICOS;</li>
+            <li>RELIGIOSOS;</li>
+            <li>DE CARÁTER LUCRATIVO;</li>
+            <li>FORMATURAS;</li>
+            <li>OU A CRITÉRIO DO SÍNDICO.</li>
+          </ul>`
+      },
+      {
+        titulo: 'ART. 2º — RESERVA E PRIORIDADES',
+        conteudo: `
+          <p>Os interessados, <strong>somente condôminos</strong>, deverão requisitar a cessão do salão mencionando obrigatoriamente a finalidade, data e horário de início, observando:</p>
+          <ul class="space-y-1.5 mt-2">
+            <li><strong>Item A:</strong> O morador requisitante deverá estar com o pagamento do condomínio e multas (caso existirem) em dia.</li>
+            <li><strong>Item B — Prioridades da reserva:</strong><br/>1) Reunião do condomínio; 2) Casamento de condômino (filho ou filha); 3) Aniversário ou Batizado (condômino/filho(a)); 4) Confraternização entre moradores; 5) Demais eventos.</li>
+            <li><strong>Item C:</strong> Solicitações devem ser feitas com antecedência ao dia da utilização.</li>
+            <li><strong>Item D — Desempate para o mesmo dia:</strong><br/>1) Condômino há mais tempo sem utilizar o salão; 2) Tipo de evento (Item B); 3) Ordem cronológica do pedido; 4) A critério do síndico.</li>
+          </ul>`
+      },
+      {
+        titulo: 'ART. 3º — UTILIZAÇÃO E HORÁRIOS',
+        destaque: true,
+        conteudo: `
+          <ul class="space-y-1.5">
+            <li><strong>a)</strong> Após às <strong>23h00</strong>, nenhum tipo de aparelhagem de som poderá ser utilizado, e a porta do salão deverá ser mantida fechada. Às <strong>24h00</strong>, a festa deve estar encerrada.</li>
+            <li><strong>b)</strong> Todas as responsabilidades sobre som e/ou qualquer atividade musical, assim como taxas, alvarás, etc., estarão a cargo do solicitante.</li>
+            <li><strong>c)</strong> O consumo de bebidas alcoólicas deverá ser moderado.</li>
+            <li><strong>d)</strong> Os participantes deverão restringir-se ao salão, não sendo permitida a permanência nas áreas comuns do condomínio.</li>
+            <li><strong>e)</strong> O síndico ou pessoa por ele designada poderá comparecer ao local durante o horário da cessão para fiscalizar caso ocorram reclamações de outros condôminos.</li>
+            <li><strong>f)</strong> É obrigatória a presença do solicitante durante o evento.</li>
+            <li><strong>g)</strong> O solicitante poderá impedir o ingresso de quaisquer pessoas durante o horário concedido, com exceção do síndico ou pessoa por ele autorizada.</li>
+          </ul>`
+      },
+      {
+        titulo: 'ART. 4º e ART. 5º — TAXA E PAGAMENTO',
+        conteudo: `
+          <p><strong>ART. 4º — Taxa de Utilização:</strong> A taxa de utilização atual é de <strong>R$ 80,00 (oitenta reais)</strong>.</p>
+          <p class="mt-2"><strong>ART. 5º — Pagamento:</strong> A taxa será descontada no <strong>próximo boleto de condomínio</strong> do apartamento responsável pela utilização do salão.</p>`
+      },
+      {
+        titulo: 'ART. 6º — GARANTIA E VISTORIAS',
+        conteudo: `
+          <p>O condômino, <strong>antes de utilizar o salão</strong>, deverá efetuar vistoria junto com o síndico para verificar as condições do local e dos equipamentos.</p>
+          <p class="mt-2"><strong>Após a utilização</strong>, será feita outra inspeção e, se houver possíveis avarias no local, será acrescentado o valor do prejuízo à taxa do salão.</p>`
+      },
+      {
+        titulo: 'ART. 7º e ART. 8º — ATOS E SEGURANÇA',
+        conteudo: `
+          <p><strong>ART. 7º — Atos:</strong> O condômino deverá ter atenção especial e será responsabilizado por qualquer coisa (objetos ou alimentos) que sejam jogados nas moradias circunvizinhas ao salão de festas.<br/><em class="text-indigo-800">"Pede-se o uso de bom senso, pois existem aptos sob o piso do salão."</em></p>
+          <p class="mt-2"><strong>ART. 8º — Segurança:</strong> A entrada de pessoas estranhas ao condomínio que participarão do evento deverá ocorrer com anuência do solicitante, através do <strong>interfone até às 22h00</strong>, ou <strong>pessoalmente após esse horário</strong>, quando a porta social deverá permanecer trancada.</p>`
+      }
+    ];
+
+    let indiceMesAtual = 0;
+    let reservas = [];
+    let chamadosManutencao = [];
+    let mensagensOuvidoria = [];
+    let sincronizando = false;
+    let usuarioDigitando = false;
+    let rascunhosLocais = {};
+    let idPendenteCancelamento = null;
+    let promptInstalacaoPWA = null;
+    let usuarioAtivo = localStorage.getItem('novoEstilo_usuario') || '';
+
+    // --- REGISTRO DO SERVICE WORKER & ÍCONE APPLE (iOS) ---
+    function inicializarPWA() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Gera PNG 180x180 em tempo real para o Safari/iOS (que exige PNG para apple-touch-icon)
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#312e81';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.beginPath();
+        ctx.arc(256, 256, 210, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = '#34d399';
+        ctx.stroke();
+
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 86, 86, 340, 340);
+          document.getElementById('appleTouchIcon').href = canvas.toDataURL('image/png');
+        };
+        img.src = './icon.svg';
+      } catch (e) {}
+
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        const btn = document.getElementById('btnInstalarApp');
+        if (btn) btn.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      promptInstalacaoPWA = e;
+    });
+
+    async function acionarInstalacaoApp() {
+      if (promptInstalacaoPWA) {
+        promptInstalacaoPWA.prompt();
+        await promptInstalacaoPWA.userChoice;
+        promptInstalacaoPWA = null;
+      } else {
+        document.getElementById('modalInstalarApp').classList.remove('hidden');
+      }
+    }
+
+    // Protege contra atualização automática enquanto o usuário digita ou dita por voz
+    document.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        usuarioDigitando = true;
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        usuarioDigitando = true;
+        if (e.target.id) {
+          rascunhosLocais[e.target.id] = e.target.value;
+        }
+      }
+    });
+
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const ativo = document.activeElement;
+        usuarioDigitando = Boolean(ativo && (ativo.tagName === 'INPUT' || ativo.tagName === 'TEXTAREA'));
+      }, 400);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      inicializarPWA();
+      popularSelectsIniciais();
+      renderizarRegras();
+      aplicarPermissoesUsuario();
+      renderCalendario();
+      carregarDadosDaNuvem();
+      setInterval(() => {
+        if (!sincronizando && !usuarioDigitando) {
+          carregarDadosDaNuvem(true);
+        }
+      }, 15000);
+    });
+
+    function renderizarRegras() {
+      const containerAba = document.getElementById('containerArtigosRegras');
+      const containerModal = document.getElementById('conteudoModalRegras');
+
+      const htmlCards = ARTIGOS_REGIMENTO.map(art => `
+        <div class="p-3.5 rounded-xl border ${art.destaque ? 'bg-amber-50/60 border-amber-300 md:col-span-2' : 'bg-slate-50 border-slate-200'}">
+          <h4 class="font-bold text-indigo-900 mb-2 text-xs sm:text-sm">${art.titulo}</h4>
+          <div class="text-xs text-slate-700">${art.conteudo}</div>
+        </div>
+      `).join('');
+
+      containerAba.innerHTML = htmlCards;
+      containerModal.innerHTML = htmlCards + `
+        <div class="p-3 rounded-lg bg-slate-800 text-white text-[11px]">
+          Nenhum dos solicitantes poderá alegar desconhecimento de qualquer dos itens contidos neste comunicado. Qualquer dúvida gerada pela interpretação e/ou não contemplada neste, a palavra será do Síndico.
+        </div>`;
+    }
+
+    function abrirModalRegras() { document.getElementById('modalRegras').classList.remove('hidden'); }
+    function fecharModalRegras() { document.getElementById('modalRegras').classList.add('hidden'); }
+
+    function popularSelectsIniciais() {
+      const selUser = document.getElementById('selectUsuarioAtivo');
+      const selUnidade = document.getElementById('resUnidade');
+
+      UNIDADES.forEach(u => {
+        selUser.innerHTML += `<option value="${u}">Apartamento ${u}</option>`;
+        selUnidade.innerHTML += `<option value="${u}">Apartamento ${u}</option>`;
+      });
+      selUser.innerHTML += `<option value="ADMIN">★ Administração (Novo Estilo)</option>`;
+
+      const selRelatorio = document.getElementById('filtroMesRelatorio');
+      MESES_PERMITIDOS.forEach(m => {
+        selRelatorio.innerHTML += `<option value="${m.chave}">${m.label}</option>`;
+      });
+    }
+
+    function alterarUsuarioAtivo(valor) {
+      if (valor === 'ADMIN') {
+        document.getElementById('selectUsuarioAtivo').value = usuarioAtivo;
+        document.getElementById('inputSenhaAdmin').value = '';
+        document.getElementById('erroSenhaAdmin').classList.add('hidden');
+        document.getElementById('modalAdmin').classList.remove('hidden');
+        document.getElementById('inputSenhaAdmin').focus();
+        return;
+      }
+      usuarioAtivo = valor;
+      localStorage.setItem('novoEstilo_usuario', usuarioAtivo);
+      aplicarPermissoesUsuario();
+    }
+
+    function fecharModalAdmin() {
+      usuarioDigitando = false;
+      document.getElementById('modalAdmin').classList.add('hidden');
+    }
+
+    function confirmarLoginAdmin() {
+      const senha = document.getElementById('inputSenhaAdmin').value.trim();
+      if (senha === SENHA_ADMIN) {
+        usuarioAtivo = 'ADMIN';
+        localStorage.setItem('novoEstilo_usuario', 'ADMIN');
+        fecharModalAdmin();
+        aplicarPermissoesUsuario();
+      } else {
+        document.getElementById('erroSenhaAdmin').classList.remove('hidden');
+      }
+    }
+
+    function podeGerenciarReserva(reserva) {
+      if (!usuarioAtivo) return false;
+      if (usuarioAtivo === 'ADMIN') return true;
+      return String(reserva.Unidade).trim() === String(usuarioAtivo).trim();
+    }
+
+    function aplicarPermissoesUsuario() {
+      const selUser = document.getElementById('selectUsuarioAtivo');
+      const selUnidadeForm = document.getElementById('resUnidade');
+      const banner = document.getElementById('bannerIdentificacao');
+
+      selUser.value = usuarioAtivo;
+
+      if (!usuarioAtivo) {
+        banner.classList.remove('hidden');
+        selUnidadeForm.value = '';
+        selUnidadeForm.disabled = true;
+      } else if (usuarioAtivo === 'ADMIN') {
+        banner.classList.add('hidden');
+        selUnidadeForm.disabled = false;
+      } else {
+        banner.classList.add('hidden');
+        selUnidadeForm.value = usuarioAtivo;
+        selUnidadeForm.disabled = true;
+      }
+
+      renderCalendario();
+      atualizarListasCheck();
+      renderRelatorio();
+      renderManutencao();
+      renderOuvidoria();
+    }
+
+    function setStatusSync(texto, cor) {
+      document.getElementById('syncStatus').textContent = texto;
+      const dot = document.getElementById('syncDot');
+      dot.className = `w-2.5 h-2.5 rounded-full ${cor}`;
+    }
+
+    function normalizarData(valor) {
+      if (!valor) return '';
+      const s = String(valor);
+      if (s.includes('T')) return s.split('T')[0];
+      return s.slice(0, 10);
+    }
+
+    function dataHoraAgoraBR() {
+      const d = new Date();
+      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatarDataHoraExibicao(valor) {
+      if (!valor) return '';
+      const s = String(valor);
+      if (s.includes('T') && s.endsWith('Z')) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+      return s;
+    }
+
+    async function carregarDadosDaNuvem(silencioso = false) {
+      if (silencioso && (usuarioDigitando || sincronizando)) return;
+      try {
+        if (!silencioso) setStatusSync('Atualizando dados...', 'bg-amber-400 animate-ping');
+        const res = await fetch(`${API_URL}?t=${Date.now()}`);
+        const dados = await res.json();
+
+        if (silencioso && (usuarioDigitando || sincronizando)) return;
+
+        if (Array.isArray(dados)) {
+          reservas = dados.map(r => ({ ...r, ID: String(r.ID).trim(), Data: normalizarData(r.Data) }));
+        } else {
+          reservas = (dados.reservas || []).map(r => ({ ...r, ID: String(r.ID).trim(), Data: normalizarData(r.Data) }));
+          chamadosManutencao = (dados.manutencao || []).map(m => ({ ...m, ID: String(m.ID).trim() }));
+          mensagensOuvidoria = (dados.ouvidoria || []).map(o => ({ ...o, ID: String(o.ID).trim() }));
+        }
+
+        renderCalendario();
+        atualizarListasCheck();
+        renderRelatorio();
+        renderManutencao();
+        renderOuvidoria();
+        setStatusSync('Sincronizado em tempo real', 'bg-emerald-400');
+      } catch (err) {
+        setStatusSync('Erro de conexão com a planilha', 'bg-red-400');
+      }
+    }
+
+    async function enviarParaNuvem(payload) {
+      sincronizando = true;
+      setStatusSync('Salvando na planilha...', 'bg-amber-400 animate-ping');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        setTimeout(async () => {
+          sincronizando = false;
+          if (!usuarioDigitando) {
+            await carregarDadosDaNuvem();
+          } else {
+            setStatusSync('Sincronizado em tempo real', 'bg-emerald-400');
+          }
+        }, 2800);
+      } catch (e) {
+        sincronizando = false;
+      }
+    }
+
+    function mudarAba(aba) {
+      ['calendario', 'checkin', 'relatorio', 'regras', 'manutencao', 'ouvidoria'].forEach(id => {
+        document.getElementById(`sec-${id}`).classList.toggle('hidden', id !== aba);
+        const btn = document.getElementById(`tab-${id}`);
+        btn.className = id === aba
+          ? 'tab-btn py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+          : 'tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      });
+      if (aba === 'relatorio') renderRelatorio();
+      if (aba === 'manutencao') renderManutencao();
+      if (aba === 'ouvidoria') renderOuvidoria();
+    }
+
+    // --- MÓDULO 1 A 3: SALÃO DE FESTAS ---
+    function alterarMes(delta) {
+      const novo = indiceMesAtual + delta;
+      if (novo >= 0 && novo < MESES_PERMITIDOS.length) {
+        indiceMesAtual = novo;
+        renderCalendario();
+      }
+    }
+
+    function renderCalendario() {
+      const info = MESES_PERMITIDOS[indiceMesAtual];
+      document.getElementById('tituloMes').textContent = info.label;
+      document.getElementById('btnPrevMes').disabled = indiceMesAtual === 0;
+      document.getElementById('btnNextMes').disabled = indiceMesAtual === MESES_PERMITIDOS.length - 1;
+
+      const primeiroDiaSemana = new Date(info.ano, info.mes, 1).getDay();
+      const totalDias = new Date(info.ano, info.mes + 1, 0).getDate();
+      const grade = document.getElementById('gradeCalendario');
+      grade.innerHTML = '';
+
+      for (let i = 0; i < primeiroDiaSemana; i++) {
+        grade.innerHTML += `<div class="h-14 sm:h-16 rounded-lg bg-slate-50"></div>`;
+      }
+
+      for (let dia = 1; dia <= totalDias; dia++) {
+        const dataISO = `${info.ano}-${String(info.mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        const reserva = reservas.find(r => r.Data === dataISO);
+
+        if (!reserva) {
+          grade.innerHTML += `
+            <button type="button" onclick="selecionarData('${dataISO}')"
+              class="h-14 sm:h-16 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 p-1 sm:p-1.5 flex flex-col justify-between text-left transition">
+              <span class="text-xs font-bold text-slate-700">${dia}</span>
+              <span class="text-[9px] sm:text-[10px] font-medium text-emerald-700">Livre</span>
+            </button>`;
+        } else {
+          const permitido = podeGerenciarReserva(reserva);
+          let estilo = 'border-amber-300 bg-amber-100 text-amber-900';
+          let acaoClique = '';
+
+          if (reserva.Status === 'Reservado' && permitido) {
+            estilo += ' hover:bg-amber-200 cursor-pointer ring-1 ring-amber-400';
+            acaoClique = `onclick="abrirModalCancelar('${reserva.ID}')" title="Clique para desfazer sua reserva"`;
+          } else if (reserva.Status === 'Em Uso') {
+            estilo = 'border-blue-300 bg-blue-100 text-blue-900';
+          } else if (reserva.Status === 'Concluído') {
+            estilo = 'border-slate-300 bg-slate-200 text-slate-700';
+          }
+
+          grade.innerHTML += `
+            <div ${acaoClique} class="h-14 sm:h-16 rounded-lg border ${estilo} p-1 sm:p-1.5 flex flex-col justify-between transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">${dia}</span>
+                ${permitido && reserva.Status === 'Reservado' ? '<span class="text-[9px] font-bold text-red-700">✕</span>' : ''}
+              </div>
+              <div class="leading-tight">
+                <div class="text-[9px] sm:text-[10px] font-bold">Ap ${reserva.Unidade}</div>
+                <div class="text-[8px] sm:text-[9px] truncate">${reserva.Status}</div>
+              </div>
+            </div>`;
+        }
+      }
+    }
+
+    function selecionarData(dataISO) {
+      document.getElementById('resData').value = dataISO;
+      if (!usuarioAtivo) {
+        document.getElementById('selectUsuarioAtivo').focus();
+      } else {
+        document.getElementById('resResponsavel').focus();
+      }
+    }
+
+    async function registrarReserva(e) {
+      e.preventDefault();
+      if (!usuarioAtivo) {
+        setStatusSync('Selecione seu Apartamento no topo primeiro!', 'bg-amber-400');
+        document.getElementById('selectUsuarioAtivo').focus();
+        return;
+      }
+
+      const data = document.getElementById('resData').value;
+      if (reservas.some(r => r.Data === data)) {
+        setStatusSync('Data já está ocupada!', 'bg-red-400');
+        return;
+      }
+
+      const unidadeEscolhida = usuarioAtivo === 'ADMIN'
+        ? document.getElementById('resUnidade').value
+        : usuarioAtivo;
+
+      const novo = {
+        _modulo: 'reservas',
+        ID: 'RES-' + Date.now(),
+        Data: data,
+        Unidade: unidadeEscolhida,
+        Responsavel: document.getElementById('resResponsavel').value.trim(),
+        Telefone: document.getElementById('resTelefone').value.trim(),
+        Finalidade: document.getElementById('resFinalidade').value,
+        Status: 'Reservado',
+        Checkin: '',
+        Checkout: '',
+        Ocorrencias: ''
+      };
+      e.target.reset();
+      usuarioDigitando = false;
+      aplicarPermissoesUsuario();
+      await enviarParaNuvem(novo);
+    }
+
+    function atualizarListasCheck() {
+      const selIn = document.getElementById('selectCheckin');
+      const selOut = document.getElementById('selectCheckout');
+      const selCan = document.getElementById('selectCancelar');
+
+      const pendentesIn = reservas.filter(r => r.Status === 'Reservado');
+      const pendentesOut = reservas.filter(r => r.Status === 'Em Uso');
+      const cancelaveis = reservas.filter(r => (r.Status === 'Reservado' || r.Status === 'Em Uso') && podeGerenciarReserva(r));
+
+      selIn.innerHTML = pendentesIn.length
+        ? pendentesIn.map(r => `<option value="${r.ID}">${formatarDataBR(r.Data)} — Apto ${r.Unidade} (${r.Responsavel})</option>`).join('')
+        : '<option value="">Nenhuma reserva aguardando check-in</option>';
+
+      selOut.innerHTML = pendentesOut.length
+        ? pendentesOut.map(r => `<option value="${r.ID}">${formatarDataBR(r.Data)} — Apto ${r.Unidade} (${r.Responsavel})</option>`).join('')
+        : '<option value="">Nenhuma utilização em andamento</option>';
+
+      selCan.innerHTML = cancelaveis.length
+        ? cancelaveis.map(r => `<option value="${r.ID}">${formatarDataBR(r.Data)} — Apto ${r.Unidade} (${r.Responsavel})</option>`).join('')
+        : '<option value="">Nenhuma reserva da sua unidade para desfazer</option>';
+    }
+
+    async function registrarCheckin(e) {
+      e.preventDefault();
+      const id = document.getElementById('selectCheckin').value;
+      const item = reservas.find(r => r.ID === id);
+      if (!item) return;
+
+      item._modulo = 'reservas';
+      item.Status = 'Em Uso';
+      item.Checkin = document.getElementById('horaCheckin').value.replace('T', ' ');
+      item.Ocorrencias = `Entrada: ${document.getElementById('obsCheckin').value}`;
+      e.target.reset();
+      usuarioDigitando = false;
+      await enviarParaNuvem(item);
+    }
+
+    async function registrarCheckout(e) {
+      e.preventDefault();
+      const id = document.getElementById('selectCheckout').value;
+      const item = reservas.find(r => r.ID === id);
+      if (!item) return;
+
+      const obsSaida = document.getElementById('obsCheckout').value.trim() || 'Sem ocorrências';
+      item._modulo = 'reservas';
+      item.Status = 'Concluído';
+      item.Checkout = document.getElementById('horaCheckout').value.replace('T', ' ');
+      item.Ocorrencias = `${item.Ocorrencias} | Saída: ${obsSaida}`;
+      e.target.reset();
+      usuarioDigitando = false;
+      await enviarParaNuvem(item);
+    }
+
+    function cancelarReservaForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('selectCancelar').value;
+      if (id) abrirModalCancelar(id);
+    }
+
+    function abrirModalCancelar(id) {
+      const item = reservas.find(r => r.ID === id);
+      if (!item || !podeGerenciarReserva(item)) return;
+      idPendenteCancelamento = id;
+      document.getElementById('textoModalCancelar').textContent =
+        `Deseja realmente desfazer a reserva do dia ${formatarDataBR(item.Data)} feita pelo Apartamento ${item.Unidade} (${item.Responsavel})?`;
+      document.getElementById('modalCancelar').classList.remove('hidden');
+    }
+
+    function fecharModalCancelar() {
+      idPendenteCancelamento = null;
+      document.getElementById('modalCancelar').classList.add('hidden');
+    }
+
+    async function executarExclusaoConfirmada() {
+      const id = idPendenteCancelamento;
+      fecharModalCancelar();
+      if (!id) return;
+
+      const item = reservas.find(r => r.ID === id);
+      if (!item || !podeGerenciarReserva(item)) return;
+
+      reservas = reservas.filter(r => r.ID !== id);
+      renderCalendario();
+      atualizarListasCheck();
+      renderRelatorio();
+
+      await enviarParaNuvem({ _modulo: 'reservas', _acao: 'delete', ID: id });
+    }
+
+    function renderRelatorio() {
+      const mesFiltro = document.getElementById('filtroMesRelatorio').value;
+      const tbody = document.getElementById('tabelaRelatorio');
+      const filtradas = reservas
+        .filter(r => r.Data && r.Data.startsWith(mesFiltro))
+        .sort((a, b) => a.Data.localeCompare(b.Data));
+
+      if (!filtradas.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Nenhuma reserva registrada para este mês.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtradas.map(r => {
+        const permitido = podeGerenciarReserva(r);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-medium">${formatarDataBR(r.Data)}</td>
+            <td class="p-2.5 font-bold text-indigo-900">Apto ${r.Unidade}</td>
+            <td class="p-2.5">${r.Responsavel}<div class="text-xs text-slate-400">${r.Telefone || ''}</div></td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100">${r.Status}</span></td>
+            <td class="p-2.5 text-xs">In: ${r.Checkin || '-'}<br>Out: ${r.Checkout || '-'}</td>
+            <td class="p-2.5 text-xs text-slate-600">${r.Ocorrencias || '-'}</td>
+            <td class="p-2.5 no-print">
+              ${permitido ? `<button type="button" onclick="abrirModalCancelar('${r.ID}')" class="text-xs text-red-600 hover:underline font-semibold">Desfazer</button>` : '<span class="text-xs text-slate-300">—</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copiarRelatorio() {
+      const sel = document.getElementById('filtroMesRelatorio');
+      const mesLabel = sel.options[sel.selectedIndex].text;
+      const mesFiltro = sel.value;
+      const filtradas = reservas.filter(r => r.Data && r.Data.startsWith(mesFiltro));
+
+      let texto = `RELATÓRIO MENSAL DO SALÃO DE FESTAS - CONDOMÍNIO ED. RES. NOVO ESTILO\nReferência: ${mesLabel.toUpperCase()} (Taxa por evento: R$ 80,00)\n\n`;
+      if (!filtradas.length) {
+        texto += 'Nenhuma utilização registrada no período.';
+      } else {
+        filtradas.forEach(r => {
+          texto += `• ${formatarDataBR(r.Data)} | Apto ${r.Unidade} | Resp.: ${r.Responsavel} | Finalidade: ${r.Finalidade} | Status: ${r.Status} | Check-in: ${r.Checkin || 'Pendente'} | Check-out: ${r.Checkout || 'Pendente'} | Obs.: ${r.Ocorrencias || 'OK'}\n`;
+        });
+      }
+      navigator.clipboard.writeText(texto);
+      setStatusSync('Relatório copiado para a área de transferência!', 'bg-indigo-400');
+    }
+
+    // --- MÓDULO 5: MANUTENÇÃO PREDIAL ---
+    async function registrarManutencao(e) {
+      e.preventDefault();
+      if (!usuarioAtivo) {
+        setStatusSync('Selecione seu Apartamento no topo primeiro!', 'bg-amber-400');
+        document.getElementById('selectUsuarioAtivo').focus();
+        return;
+      }
+
+      const novoChamado = {
+        _modulo: 'manutencao',
+        ID: 'MAN-' + Date.now(),
+        DataHora: dataHoraAgoraBR(),
+        Unidade: usuarioAtivo === 'ADMIN' ? 'Administração' : `Apto ${usuarioAtivo}`,
+        Solicitante: document.getElementById('manSolicitante').value.trim(),
+        Categoria: document.getElementById('manCategoria').value,
+        Local: document.getElementById('manLocal').value.trim(),
+        Descricao: document.getElementById('manDescricao').value.trim(),
+        Urgencia: document.getElementById('manUrgencia').value,
+        Status: 'Aberto',
+        ParecerAdm: ''
+      };
+
+      chamadosManutencao.unshift(novoChamado);
+      e.target.reset();
+      usuarioDigitando = false;
+      renderManutencao();
+      await enviarParaNuvem(novoChamado);
+    }
+
+    async function atualizarStatusManutencao(id, novoStatus) {
+      if (usuarioAtivo !== 'ADMIN') return;
+      const item = chamadosManutencao.find(m => m.ID === id);
+      if (!item) return;
+
+      const fieldId = `parecer-${id}`;
+      const parecerInput = document.getElementById(fieldId);
+      const textoParecer = parecerInput ? parecerInput.value.trim() : (rascunhosLocais[fieldId] || item.ParecerAdm || '');
+
+      delete rascunhosLocais[fieldId];
+      item.Status = novoStatus;
+      item.ParecerAdm = textoParecer;
+      usuarioDigitando = false;
+
+      renderManutencao();
+      await enviarParaNuvem({
+        _modulo: 'manutencao',
+        ID: item.ID,
+        DataHora: item.DataHora,
+        Unidade: item.Unidade,
+        Solicitante: item.Solicitante,
+        Categoria: item.Categoria,
+        Local: item.Local,
+        Descricao: item.Descricao,
+        Urgencia: item.Urgencia,
+        Status: novoStatus,
+        ParecerAdm: textoParecer
+      });
+    }
+
+    function renderManutencao() {
+      const container = document.getElementById('listaChamadosManutencao');
+      const filtro = document.getElementById('filtroStatusManutencao').value;
+
+      let lista = [...chamadosManutencao].reverse();
+      if (filtro === 'ATIVOS') {
+        lista = lista.filter(m => m.Status !== 'Concluído');
+      } else if (filtro === 'Concluído') {
+        lista = lista.filter(m => m.Status === 'Concluído');
+      }
+
+      if (!lista.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed">Nenhum chamado encontrado neste filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = lista.map(m => {
+        const corStatus = m.Status === 'Concluído'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : (m.Status === 'Em Andamento' ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-amber-100 text-amber-800 border-amber-300');
+
+        const corUrgencia = m.Urgencia === 'Emergência'
+          ? 'text-red-700 font-bold'
+          : (m.Urgencia === 'Alta' ? 'text-amber-700 font-semibold' : 'text-slate-500');
+
+        const fieldId = `parecer-${m.ID}`;
+        const valorAtualParecer = rascunhosLocais[fieldId] !== undefined ? rascunhosLocais[fieldId] : (m.ParecerAdm || '');
+
+        const controlesAdm = usuarioAtivo === 'ADMIN' ? `
+          <div class="mt-3 pt-2.5 border-t border-slate-200 space-y-2">
+            <textarea id="${fieldId}" rows="2" placeholder="Parecer / previsão da administração..."
+              class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none">${valorAtualParecer}</textarea>
+            <div class="flex gap-1.5 justify-end">
+              <button type="button" onclick="atualizarStatusManutencao('${m.ID}', 'Em Andamento')"
+                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">
+                Em Andamento
+              </button>
+              <button type="button" onclick="atualizarStatusManutencao('${m.ID}', 'Concluído')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">
+                Concluir
+              </button>
+            </div>
+          </div>` : '';
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-950">${m.Categoria}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${corStatus}">${m.Status}</span>
+            </div>
+            <div class="text-xs text-slate-600">
+              <strong>Local:</strong> ${m.Local} • <span class="${corUrgencia}">Prioridade: ${m.Urgencia}</span>
+            </div>
+            <p class="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-100">${m.Descricao}</p>
+            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-400 pt-1">
+              <span>Solicitado por: <strong>${m.Unidade}</strong> (${m.Solicitante})</span>
+              <span>${formatarDataHoraExibicao(m.DataHora)}</span>
+            </div>
+            ${m.ParecerAdm ? `<div class="text-xs bg-indigo-50 text-indigo-900 px-2.5 py-1.5 rounded-lg border border-indigo-100"><strong>Retorno Adm:</strong> ${m.ParecerAdm}</div>` : ''}
+            ${controlesAdm}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- MÓDULO 6: OUVIDORIA (EXCLUSIVO ADMINISTRAÇÃO) ---
+    async function registrarOuvidoria(e) {
+      e.preventDefault();
+      if (!usuarioAtivo) {
+        setStatusSync('Selecione seu Apartamento no topo primeiro!', 'bg-amber-400');
+        document.getElementById('selectUsuarioAtivo').focus();
+        return;
+      }
+
+      const isAnonimo = document.getElementById('ouvAnonimo').checked;
+      const remetenteDigitado = document.getElementById('ouvRemetente').value.trim();
+
+      const novaMensagem = {
+        _modulo: 'ouvidoria',
+        ID: 'OUV-' + Date.now(),
+        DataHora: dataHoraAgoraBR(),
+        Unidade: isAnonimo ? 'Confidencial' : (usuarioAtivo === 'ADMIN' ? 'Administração' : `Apto ${usuarioAtivo}`),
+        Remetente: isAnonimo ? 'Anônimo' : (remetenteDigitado || 'Morador'),
+        Tipo: document.getElementById('ouvTipo').value,
+        Assunto: document.getElementById('ouvAssunto').value.trim(),
+        Mensagem: document.getElementById('ouvMensagem').value.trim(),
+        Anonimo: isAnonimo ? 'Sim' : 'Não',
+        Status: 'Não Lida',
+        RespostaAdm: ''
+      };
+
+      mensagensOuvidoria.unshift(novaMensagem);
+      e.target.reset();
+      usuarioDigitando = false;
+      renderOuvidoria();
+      await enviarParaNuvem(novaMensagem);
+      setStatusSync('Mensagem enviada com sigilo à Administração!', 'bg-emerald-400');
+    }
+
+    async function marcarOuvidoriaLida(id) {
+      if (usuarioAtivo !== 'ADMIN') return;
+      const item = mensagensOuvidoria.find(o => o.ID === id);
+      if (!item) return;
+
+      const fieldId = `nota-ouv-${id}`;
+      const notaInput = document.getElementById(fieldId);
+      const textoNota = notaInput ? notaInput.value.trim() : (rascunhosLocais[fieldId] || item.RespostaAdm || '');
+
+      delete rascunhosLocais[fieldId];
+      item.Status = 'Analisada pelo Adm';
+      item.RespostaAdm = textoNota;
+      usuarioDigitando = false;
+
+      renderOuvidoria();
+      await enviarParaNuvem({
+        _modulo: 'ouvidoria',
+        ID: item.ID,
+        DataHora: item.DataHora,
+        Unidade: item.Unidade,
+        Remetente: item.Remetente,
+        Tipo: item.Tipo,
+        Assunto: item.Assunto,
+        Mensagem: item.Mensagem,
+        Anonimo: item.Anonimo,
+        Status: 'Analisada pelo Adm',
+        RespostaAdm: textoNota
+      });
+    }
+
+    async function excluirMensagemOuvidoria(id) {
+      if (usuarioAtivo !== 'ADMIN') return;
+      delete rascunhosLocais[`nota-ouv-${id}`];
+      mensagensOuvidoria = mensagensOuvidoria.filter(o => o.ID !== id);
+      usuarioDigitando = false;
+      renderOuvidoria();
+      await enviarParaNuvem({ _modulo: 'ouvidoria', _acao: 'delete', ID: id });
+    }
+
+    function renderOuvidoria() {
+      const painel = document.getElementById('painelOuvidoria');
+
+      if (usuarioAtivo !== 'ADMIN') {
+        const minhasEnviadas = usuarioAtivo
+          ? mensagensOuvidoria.filter(o => o.Unidade === `Apto ${usuarioAtivo}`).length
+          : 0;
+
+        painel.innerHTML = `
+          <div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-3">
+            <div class="text-3xl">🔒</div>
+            <h4 class="text-sm sm:text-base font-bold text-slate-800">Conteúdo Restrito à Administração</h4>
+            <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+              Para preservar a privacidade dos moradores, apenas o <strong>Síndico / Administração do Condomínio Novo Estilo</strong> tem acesso à leitura das críticas, sugestões e reclamações enviadas.
+            </p>
+            ${minhasEnviadas > 0 ? `<div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Você já enviou ${minhasEnviadas} mensagem(ns) identificada(s) pelo seu apartamento.</div>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const lista = [...mensagensOuvidoria].reverse();
+      if (!lista.length) {
+        painel.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed">Nenhuma crítica, sugestão ou reclamação recebida até o momento.</div>`;
+        return;
+      }
+
+      painel.innerHTML = `<div class="space-y-3">` + lista.map(o => {
+        const lida = o.Status === 'Analisada pelo Adm';
+        const fieldId = `nota-ouv-${o.ID}`;
+        const valorAtualNota = rascunhosLocais[fieldId] !== undefined ? rascunhosLocais[fieldId] : (o.RespostaAdm || '');
+
+        return `
+          <div class="p-3.5 rounded-xl border ${lida ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/50 border-amber-300'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-950">${o.Tipo} — ${o.Assunto}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${lida ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">${o.Status}</span>
+            </div>
+            <p class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-100 leading-relaxed">${o.Mensagem}</p>
+            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500">
+              <span>Origem: <strong>${o.Unidade}</strong> (${o.Remetente})</span>
+              <span>${formatarDataHoraExibicao(o.DataHora)}</span>
+            </div>
+            ${o.RespostaAdm ? `<div class="text-xs bg-indigo-50 text-indigo-900 px-2.5 py-1.5 rounded-lg border border-indigo-100"><strong>Anotação salva:</strong> ${o.RespostaAdm}</div>` : ''}
+            <div class="pt-2 border-t border-slate-200 space-y-2">
+              <textarea id="${fieldId}" rows="2" placeholder="Digite ou dite aqui a anotação interna / providência tomada..."
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none">${valorAtualNota}</textarea>
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="excluirMensagemOuvidoria('${o.ID}')"
+                  class="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-[11px] font-semibold">
+                  Excluir
+                </button>
+                <button type="button" onclick="marcarOuvidoriaLida('${o.ID}')"
+                  class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">
+                  Salvar / Marcar como Analisada
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return '';
+      const [ano, mes, dia] = dataISO.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Condomínio Ed. Res. Novo Estilo",
+  "short_name": "Novo Estilo",
+  "description": "Salão de Festas, Manutenção Predial e Ouvidoria — Condomínio Novo Estilo",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#312e81",
+  "theme_color": "#312e81",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
