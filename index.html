@@ -3,20 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Novo Estilo — Portal do Condomínio</title>
-
-  <!-- CONFIGURAÇÃO PWA NATIVA (ANDROID & APPLE / iOS) -->
-  <meta name="application-name" content="Novo Estilo" />
-  <meta name="apple-mobile-web-app-title" content="Novo Estilo" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#312e81" />
-
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg" />
-
+  <title>Portal do Condomínio — Ed. Res. Novo Estilo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body {
@@ -26,16 +13,108 @@
       padding: 0;
       overflow-x: hidden;
     }
+
+    .print-only {
+      display: none;
+    }
+
     @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; }
+      @page {
+        size: A4 landscape;
+        margin: 8mm 10mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+
+      #sec-calendario {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      #cardCalendario {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+
+      #barraMesCalendario {
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 5px 12px !important;
+        margin-bottom: 6px !important;
+        justify-content: center !important;
+      }
+
+      #tituloMes {
+        font-size: 16pt !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.04em !important;
+        color: #0f172a !important;
+      }
+
+      #cabecalhoDiasSemana {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 4px 0 !important;
+        font-size: 9pt !important;
+        color: #1e293b !important;
+      }
+
+      #gradeCalendario {
+        gap: 4px !important;
+        margin-top: 5px !important;
+      }
+
+      .celula-dia-print {
+        height: 23.5mm !important;
+        padding: 3px 5px !important;
+        border-radius: 6px !important;
+        page-break-inside: avoid !important;
+      }
+
+      .celula-vazia-print {
+        height: 23.5mm !important;
+        border-radius: 6px !important;
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+      }
     }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen w-full font-sans">
 
   <!-- MODAL DE ACESSO DA ADMINISTRAÇÃO -->
-  <div id="modalAdmin" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3">
+  <div id="modalAdmin" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
       <h3 class="text-lg font-bold text-indigo-900 mb-1">Acesso Administração</h3>
       <p class="text-xs text-slate-500 mb-4">Condomínio Novo Estilo — Informe a senha administrativa</p>
@@ -54,7 +133,7 @@
   </div>
 
   <!-- MODAL VISUAL DE CONFIRMAÇÃO PARA DESFAZER RESERVA -->
-  <div id="modalCancelar" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3">
+  <div id="modalCancelar" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
       <h3 class="text-lg font-bold text-red-700 mb-2">Desfazer Reserva</h3>
       <p id="textoModalCancelar" class="text-sm text-slate-600 mb-5"></p>
@@ -70,7 +149,7 @@
   </div>
 
   <!-- MODAL DE LEITURA RÁPIDA DAS REGRAS -->
-  <div id="modalRegras" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-2 sm:p-4">
+  <div id="modalRegras" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-2 sm:p-4 no-print">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200">
       <div class="px-4 py-3 border-b flex items-center justify-between bg-indigo-900 text-white rounded-t-2xl">
         <div>
@@ -83,31 +162,6 @@
       <div class="px-4 py-3 border-t bg-slate-50 rounded-b-2xl flex justify-end">
         <button type="button" onclick="fecharModalRegras()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
           Li e estou ciente
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE INSTRUÇÕES PARA INSTALAR NO CELULAR (iOS / ANDROID) -->
-  <div id="modalInstalarApp" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="text-base font-bold text-indigo-900">Instalar App no Celular</h3>
-        <button type="button" onclick="document.getElementById('modalInstalarApp').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <div class="text-xs text-slate-700 space-y-2.5 leading-relaxed">
-        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-          <p class="font-bold text-emerald-900 mb-1">🤖 No Android (Chrome):</p>
-          <p>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
-          <p class="font-bold text-indigo-900 mb-1">🍎 No iPhone / Apple (Safari):</p>
-          <p>Toque no ícone <strong>Compartilhar (□↑)</strong> na barra inferior do Safari e selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
-        </div>
-      </div>
-      <div class="flex justify-end pt-1">
-        <button type="button" onclick="document.getElementById('modalInstalarApp').classList.add('hidden')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
-          Entendi
         </button>
       </div>
     </div>
@@ -138,7 +192,7 @@
         </div>
       </div>
 
-      <!-- SELETOR DE IDENTIFICAÇÃO DO USUÁRIO + INSTALAÇÃO APP -->
+      <!-- SELETOR DE IDENTIFICAÇÃO DO USUÁRIO -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div class="flex items-center justify-between sm:justify-start gap-2 bg-indigo-950/70 border border-indigo-700 px-3 py-1.5 rounded-xl">
           <span class="text-xs text-indigo-200 font-medium whitespace-nowrap">Identificação:</span>
@@ -148,16 +202,9 @@
           </select>
         </div>
 
-        <div class="flex items-center justify-between sm:justify-start gap-2">
-          <div class="flex items-center gap-2 text-xs bg-indigo-800/80 px-3 py-1.5 rounded-full">
-            <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="syncStatus">Conectando...</span>
-          </div>
-
-          <button type="button" id="btnInstalarApp" onclick="acionarInstalacaoApp()"
-            class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-full shadow-sm transition whitespace-nowrap">
-            📲 Instalar App
-          </button>
+        <div class="flex items-center gap-2 text-xs bg-indigo-800/80 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="syncStatus">Conectando...</span>
         </div>
       </div>
     </div>
@@ -196,32 +243,83 @@
 
     <!-- ABA 1: CALENDÁRIO + NOVA RESERVA -->
     <section id="sec-calendario" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-7 bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between mb-3">
-          <button onclick="alterarMes(-1)" id="btnPrevMes" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium disabled:opacity-40">
+      <div id="cardCalendario" class="lg:col-span-7 bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+
+        <!-- CABEÇALHO EXCLUSIVO DE IMPRESSÃO A4 HORIZONTAL -->
+        <div class="print-only mb-2">
+          <div class="flex items-center justify-between border-b-2 border-indigo-900 pb-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-white p-1 border-2 border-emerald-600 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 84 Q50 76 88 84 Q70 91 30 91 Z" fill="#15803d"/>
+                  <path d="M25 82 L24 66 M28 82 L29 65" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="26" cy="59" r="13" fill="#166534"/>
+                  <circle cx="22" cy="57" r="8" fill="#22c55e" opacity="0.45"/>
+                  <path d="M55 83 L53 56 M59 83 L59 54 M62 83 L71 58" stroke="#3f2305" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="60" cy="39" r="26" fill="#14532d"/>
+                  <circle cx="52" cy="34" r="16" fill="#15803d"/>
+                  <circle cx="67" cy="41" r="14" fill="#166534"/>
+                  <circle cx="55" cy="27" r="10" fill="#22c55e" opacity="0.35"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold tracking-wider text-slate-600 uppercase">Condomínio Ed. Res. Novo Estilo</div>
+                <div class="text-lg font-extrabold text-indigo-950 tracking-tight leading-tight">CRONOGRAMA DE RESERVAS & LIMPEZA — SALÃO DE FESTAS</div>
+              </div>
+            </div>
+            <div class="text-right text-[9px] text-slate-500 leading-snug">
+              <div class="font-bold text-slate-700">Documento de Orientação</div>
+              <div>Equipe de Limpeza e Conservação Predial</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="barraMesCalendario" class="flex items-center justify-between mb-3">
+          <button onclick="alterarMes(-1)" id="btnPrevMes" class="no-print px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium disabled:opacity-40">
             ◀ Ant.
           </button>
           <h2 id="tituloMes" class="text-base sm:text-lg font-bold text-slate-800 capitalize">Dezembro 2026</h2>
-          <button onclick="alterarMes(1)" id="btnNextMes" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium disabled:opacity-40">
+          <button onclick="alterarMes(1)" id="btnNextMes" class="no-print px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium disabled:opacity-40">
             Próx. ▶
           </button>
         </div>
 
-        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500 uppercase pb-1.5 border-b">
-          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        <div id="cabecalhoDiasSemana" class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-500 uppercase pb-1.5 border-b">
+          <div>Domingo</div><div>Segunda</div><div>Terça</div><div>Quarta</div><div>Quinta</div><div>Sexta</div><div>Sábado</div>
         </div>
 
         <div id="gradeCalendario" class="grid grid-cols-7 gap-1 sm:gap-1.5 mt-2"></div>
 
-        <div class="flex flex-wrap gap-3 mt-3 pt-2.5 border-t text-[11px] text-slate-600">
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-400"></span> Livre</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-400"></span> Reservado</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-100 border border-blue-400"></span> Em Uso</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 border border-slate-400"></span> Concluído</span>
+        <!-- LEGENDA + BOTÃO DE IMPRESSÃO A4 HORIZONTAL -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t text-[11px] text-slate-600">
+          <div class="flex flex-wrap gap-3">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-400"></span> Livre / Disponível</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-400"></span> Reservado <span class="print-only font-bold text-amber-800">(Atenção Limpeza na Véspera!)</span></span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-100 border border-blue-400"></span> Em Uso</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 border border-slate-400"></span> Concluído</span>
+          </div>
+
+          <button type="button" onclick="imprimirCalendarioLimpeza()"
+            class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition"
+            title="Imprimir este mês em folha A4 horizontal para orientação da equipe de limpeza">
+            🖨️ Imprimir Cronograma (A4)
+          </button>
+        </div>
+
+        <!-- ORIENTAÇÃO E RODAPÉ EXCLUSIVOS DA FOLHA A4 DE LIMPEZA -->
+        <div class="print-only mt-2 space-y-1.5">
+          <div class="bg-amber-50 border border-amber-400 rounded-lg px-3 py-1.5 text-[9.5pt] text-amber-950 leading-snug">
+            <strong>⚠️ ORIENTAÇÃO À EQUIPE DE LIMPEZA:</strong> Nos dias marcados em amarelo (<strong>Reservado</strong>), intensificar e garantir a limpeza completa do Salão de Festas (chão, banheiros, cozinha, vidros e lixeiras) na <strong>VÉSPERA</strong> do evento para entrega ao morador em perfeitas condições.
+          </div>
+          <div class="flex items-center justify-between text-[8.5pt] text-slate-600 pt-0.5">
+            <span>Portal do Condomínio Ed. Res. Novo Estilo • Impresso em: <strong id="dataHoraImpressao"></strong></span>
+            <span>Visto Supervisão / Síndico: ________________________________________</span>
+          </div>
         </div>
       </div>
 
-      <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
+      <!-- FORMULÁRIO DE NOVA RESERVA (OCULTO NA IMPRESSÃO DO CALENDÁRIO) -->
+      <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 no-print">
         <div class="border-t-4 border-indigo-600 -mt-4 sm:-mt-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-4 bg-indigo-50/40 rounded-t-xl sm:rounded-t-2xl">
           <h3 class="text-base sm:text-lg font-bold text-slate-800">Solicitar Nova Reserva</h3>
           <p class="text-xs text-slate-500">Taxa de utilização: R$ 80,00 (lançada no próximo boleto)</p>
@@ -286,7 +384,7 @@
     </section>
 
     <!-- ABA 2: CHECK-IN, CHECK-OUT E CANCELAMENTO -->
-    <section id="sec-checkin" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+    <section id="sec-checkin" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 no-print">
       <div class="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
         <h3 class="text-base sm:text-lg font-bold text-blue-900 mb-1">Check-in (Vistoria Inicial)</h3>
         <p class="text-xs text-slate-500 mb-4">Art. 6º — Vistoria prévia do local e equipamentos</p>
@@ -438,7 +536,8 @@
     </section>
 
     <!-- ABA 5: CHAMADOS DE MANUTENÇÃO PREDIAL -->
-    <section id="sec-manutencao" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <section id="sec-manutencao" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
+      
       <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
         <div class="border-t-4 border-amber-500 -mt-4 sm:-mt-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-4 bg-amber-50/50 rounded-t-xl sm:rounded-t-2xl">
           <h3 class="text-base sm:text-lg font-bold text-slate-800">Abrir Chamado de Manutenção</h3>
@@ -512,10 +611,12 @@
 
         <div id="listaChamadosManutencao" class="space-y-3"></div>
       </div>
+
     </section>
 
     <!-- ABA 6: OUVIDORIA (CRÍTICAS, SUGESTÕES E RECLAMAÇÕES — EXCLUSIVO ADM) -->
-    <section id="sec-ouvidoria" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <section id="sec-ouvidoria" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 no-print">
+      
       <div class="lg:col-span-5 bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200">
         <div class="border-t-4 border-emerald-600 -mt-4 sm:-mt-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-2.5 mb-4 bg-emerald-50/50 rounded-t-xl sm:rounded-t-2xl">
           <h3 class="text-base sm:text-lg font-bold text-slate-800">Canal Direto com a Administração</h3>
@@ -573,6 +674,7 @@
 
         <div id="painelOuvidoria"></div>
       </div>
+
     </section>
 
   </main>
@@ -614,7 +716,7 @@
       {
         titulo: 'ART. 2º — RESERVA E PRIORIDADES',
         conteudo: `
-          <p>Os interessados, <strong>somente condôminos</strong>, deverão requisitar a cessão do salão mencionando obrigatoriamente a finalidade, data e horário de início, observando:</p>
+          <p>Os interessados, <strong>somente condôminos</strong>, deverão requisitar a cessão do salão mencionando obrigatoramente a finalidade, data e horário de início, observando:</p>
           <ul class="space-y-1.5 mt-2">
             <li><strong>Item A:</strong> O morador requisitante deverá estar com o pagamento do condomínio e multas (caso existirem) em dia.</li>
             <li><strong>Item B — Prioridades da reserva:</strong><br/>1) Reunião do condomínio; 2) Casamento de condômino (filho ou filha); 3) Aniversário ou Batizado (condômino/filho(a)); 4) Confraternização entre moradores; 5) Demais eventos.</li>
@@ -664,61 +766,8 @@
     let usuarioDigitando = false;
     let rascunhosLocais = {};
     let idPendenteCancelamento = null;
-    let promptInstalacaoPWA = null;
     let usuarioAtivo = localStorage.getItem('novoEstilo_usuario') || '';
 
-    // --- REGISTRO DO SERVICE WORKER & ÍCONE APPLE (iOS) ---
-    function inicializarPWA() {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      // Gera PNG 180x180 em tempo real para o Safari/iOS (que exige PNG para apple-touch-icon)
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#312e81';
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.beginPath();
-        ctx.arc(256, 256, 210, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 14;
-        ctx.strokeStyle = '#34d399';
-        ctx.stroke();
-
-        const img = new Image();
-        img.onload = () => {
-          ctx.drawImage(img, 86, 86, 340, 340);
-          document.getElementById('appleTouchIcon').href = canvas.toDataURL('image/png');
-        };
-        img.src = './icon.svg';
-      } catch (e) {}
-
-      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-        const btn = document.getElementById('btnInstalarApp');
-        if (btn) btn.classList.add('hidden');
-      }
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      promptInstalacaoPWA = e;
-    });
-
-    async function acionarInstalacaoApp() {
-      if (promptInstalacaoPWA) {
-        promptInstalacaoPWA.prompt();
-        await promptInstalacaoPWA.userChoice;
-        promptInstalacaoPWA = null;
-      } else {
-        document.getElementById('modalInstalarApp').classList.remove('hidden');
-      }
-    }
-
-    // Protege contra atualização automática enquanto o usuário digita ou dita por voz
     document.addEventListener('focusin', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
         usuarioDigitando = true;
@@ -742,7 +791,6 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      inicializarPWA();
       popularSelectsIniciais();
       renderizarRegras();
       aplicarPermissoesUsuario();
@@ -754,6 +802,21 @@
         }
       }, 15000);
     });
+
+    function imprimirCalendarioLimpeza() {
+      const agora = new Date();
+      const dataStr = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const elData = document.getElementById('dataHoraImpressao');
+      if (elData) elData.textContent = dataStr;
+      window.print();
+    }
+
+    function calcularTextoVespera(ano, mes, dia) {
+      const vespera = new Date(ano, mes, dia - 1);
+      const d = String(vespera.getDate()).padStart(2, '0');
+      const m = String(vespera.getMonth() + 1).padStart(2, '0');
+      return `⚠️ VÉSPERA (${d}/${m}): Atenção à limpeza do Salão!`;
+    }
 
     function renderizarRegras() {
       const containerAba = document.getElementById('containerArtigosRegras');
@@ -971,7 +1034,7 @@
       grade.innerHTML = '';
 
       for (let i = 0; i < primeiroDiaSemana; i++) {
-        grade.innerHTML += `<div class="h-14 sm:h-16 rounded-lg bg-slate-50"></div>`;
+        grade.innerHTML += `<div class="celula-vazia-print h-14 sm:h-16 rounded-lg bg-slate-50"></div>`;
       }
 
       for (let dia = 1; dia <= totalDias; dia++) {
@@ -981,12 +1044,13 @@
         if (!reserva) {
           grade.innerHTML += `
             <button type="button" onclick="selecionarData('${dataISO}')"
-              class="h-14 sm:h-16 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 p-1 sm:p-1.5 flex flex-col justify-between text-left transition">
+              class="celula-dia-print h-14 sm:h-16 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 p-1 sm:p-1.5 flex flex-col justify-between text-left transition">
               <span class="text-xs font-bold text-slate-700">${dia}</span>
-              <span class="text-[9px] sm:text-[10px] font-medium text-emerald-700">Livre</span>
+              <span class="text-[9px] sm:text-[10px] font-medium text-emerald-700">Livre <span class="print-only">/ Disponível</span></span>
             </button>`;
         } else {
           const permitido = podeGerenciarReserva(reserva);
+          const textoVespera = calcularTextoVespera(info.ano, info.mes, dia);
           let estilo = 'border-amber-300 bg-amber-100 text-amber-900';
           let acaoClique = '';
 
@@ -1000,14 +1064,16 @@
           }
 
           grade.innerHTML += `
-            <div ${acaoClique} class="h-14 sm:h-16 rounded-lg border ${estilo} p-1 sm:p-1.5 flex flex-col justify-between transition">
-              <div class="flex items-center justify-between">
+            <div ${acaoClique} class="celula-dia-print h-14 sm:h-16 rounded-lg border ${estilo} p-1 sm:p-1.5 flex flex-col justify-between transition">
+              <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold">${dia}</span>
-                ${permitido && reserva.Status === 'Reservado' ? '<span class="text-[9px] font-bold text-red-700">✕</span>' : ''}
+                <span class="print-only text-[7.5pt] font-extrabold uppercase tracking-tight">${reserva.Status}</span>
+                ${permitido && reserva.Status === 'Reservado' ? '<span class="no-print text-[9px] font-bold text-red-700">✕</span>' : ''}
               </div>
               <div class="leading-tight">
-                <div class="text-[9px] sm:text-[10px] font-bold">Ap ${reserva.Unidade}</div>
-                <div class="text-[8px] sm:text-[9px] truncate">${reserva.Status}</div>
+                <div class="text-[9px] sm:text-[10px] font-bold">Ap ${reserva.Unidade} <span class="print-only font-normal text-[7.5pt]">(${reserva.Finalidade || 'Evento'})</span></div>
+                <div class="no-print text-[8px] sm:text-[9px] truncate">${reserva.Status}</div>
+                <div class="print-only text-[7pt] font-bold text-amber-950 leading-tight mt-0.5">${textoVespera}</div>
               </div>
             </div>`;
         }
