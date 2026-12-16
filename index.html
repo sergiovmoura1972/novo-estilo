@@ -21,7 +21,7 @@
     @media print {
       @page {
         size: A4 landscape;
-        margin: 8mm 10mm;
+        margin: 6mm 8mm;
       }
 
       * {
@@ -68,14 +68,14 @@
       #barraMesCalendario {
         background: #f1f5f9 !important;
         border: 1px solid #cbd5e1 !important;
-        border-radius: 8px !important;
-        padding: 5px 12px !important;
-        margin-bottom: 6px !important;
+        border-radius: 6px !important;
+        padding: 3px 10px !important;
+        margin-bottom: 4px !important;
         justify-content: center !important;
       }
 
       #tituloMes {
-        font-size: 16pt !important;
+        font-size: 13pt !important;
         text-transform: uppercase !important;
         letter-spacing: 0.04em !important;
         color: #0f172a !important;
@@ -84,27 +84,27 @@
       #cabecalhoDiasSemana {
         background: #f8fafc !important;
         border: 1px solid #cbd5e1 !important;
-        border-radius: 6px !important;
-        padding: 4px 0 !important;
-        font-size: 9pt !important;
+        border-radius: 5px !important;
+        padding: 2px 0 !important;
+        font-size: 8pt !important;
         color: #1e293b !important;
       }
 
       #gradeCalendario {
-        gap: 4px !important;
-        margin-top: 5px !important;
+        gap: 3px !important;
+        margin-top: 3px !important;
       }
 
       .celula-dia-print {
-        height: 23.5mm !important;
-        padding: 3px 5px !important;
-        border-radius: 6px !important;
+        height: 19mm !important;
+        padding: 2px 4px !important;
+        border-radius: 5px !important;
         page-break-inside: avoid !important;
       }
 
       .celula-vazia-print {
-        height: 23.5mm !important;
-        border-radius: 6px !important;
+        height: 19mm !important;
+        border-radius: 5px !important;
         background: #f8fafc !important;
         border: 1px solid #e2e8f0 !important;
       }
@@ -249,7 +249,7 @@
         <div class="print-only mb-2">
           <div class="flex items-center justify-between border-b-2 border-indigo-900 pb-2">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-white p-1 border-2 border-emerald-600 flex items-center justify-center shrink-0">
+              <div class="w-10 h-10 rounded-full bg-white p-1 border-2 border-emerald-600 flex items-center justify-center shrink-0">
                 <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12 84 Q50 76 88 84 Q70 91 30 91 Z" fill="#15803d"/>
                   <path d="M25 82 L24 66 M28 82 L29 65" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
@@ -263,11 +263,11 @@
                 </svg>
               </div>
               <div>
-                <div class="text-[10px] font-bold tracking-wider text-slate-600 uppercase">Condomínio Ed. Res. Novo Estilo</div>
-                <div class="text-lg font-extrabold text-indigo-950 tracking-tight leading-tight">CRONOGRAMA DE RESERVAS & LIMPEZA — SALÃO DE FESTAS</div>
+                <div class="text-[9px] font-bold tracking-wider text-slate-600 uppercase">Condomínio Ed. Res. Novo Estilo</div>
+                <div class="text-base font-extrabold text-indigo-950 tracking-tight leading-tight">CRONOGRAMA DE RESERVAS & LIMPEZA — SALÃO DE FESTAS</div>
               </div>
             </div>
-            <div class="text-right text-[9px] text-slate-500 leading-snug">
+            <div class="text-right text-[8.5px] text-slate-500 leading-snug">
               <div class="font-bold text-slate-700">Documento de Orientação</div>
               <div>Equipe de Limpeza e Conservação Predial</div>
             </div>
@@ -291,7 +291,7 @@
         <div id="gradeCalendario" class="grid grid-cols-7 gap-1 sm:gap-1.5 mt-2"></div>
 
         <!-- LEGENDA + BOTÃO DE IMPRESSÃO A4 HORIZONTAL -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t text-[11px] text-slate-600">
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t text-[10px] text-slate-600">
           <div class="flex flex-wrap gap-3">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-400"></span> Livre / Disponível</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-400"></span> Reservado <span class="print-only font-bold text-amber-800">(Atenção Limpeza na Véspera!)</span></span>
@@ -307,11 +307,11 @@
         </div>
 
         <!-- ORIENTAÇÃO E RODAPÉ EXCLUSIVOS DA FOLHA A4 DE LIMPEZA -->
-        <div class="print-only mt-2 space-y-1.5">
-          <div class="bg-amber-50 border border-amber-400 rounded-lg px-3 py-1.5 text-[9.5pt] text-amber-950 leading-snug">
+        <div class="print-only mt-1.5 space-y-1">
+          <div class="bg-amber-50 border border-amber-400 rounded-lg px-3 py-1 text-[8.5pt] text-amber-950 leading-snug">
             <strong>⚠️ ORIENTAÇÃO À EQUIPE DE LIMPEZA:</strong> Nos dias marcados em amarelo (<strong>Reservado</strong>), intensificar e garantir a limpeza completa do Salão de Festas (chão, banheiros, cozinha, vidros e lixeiras) na <strong>VÉSPERA</strong> do evento para entrega ao morador em perfeitas condições.
           </div>
-          <div class="flex items-center justify-between text-[8.5pt] text-slate-600 pt-0.5">
+          <div class="flex items-center justify-between text-[8pt] text-slate-600 pt-0.5">
             <span>Portal do Condomínio Ed. Res. Novo Estilo • Impresso em: <strong id="dataHoraImpressao"></strong></span>
             <span>Visto Supervisão / Síndico: ________________________________________</span>
           </div>
@@ -716,7 +716,7 @@
       {
         titulo: 'ART. 2º — RESERVA E PRIORIDADES',
         conteudo: `
-          <p>Os interessados, <strong>somente condôminos</strong>, deverão requisitar a cessão do salão mencionando obrigatoramente a finalidade, data e horário de início, observando:</p>
+          <p>Os interessados, <strong>somente condôminos</strong>, deverão requisitar a cessão do salão mencionando obrigatoriamente a finalidade, data e horário de início, observando:</p>
           <ul class="space-y-1.5 mt-2">
             <li><strong>Item A:</strong> O morador requisitante deverá estar com o pagamento do condomínio e multas (caso existirem) em dia.</li>
             <li><strong>Item B — Prioridades da reserva:</strong><br/>1) Reunião do condomínio; 2) Casamento de condômino (filho ou filha); 3) Aniversário ou Batizado (condômino/filho(a)); 4) Confraternização entre moradores; 5) Demais eventos.</li>
@@ -804,6 +804,11 @@
     });
 
     function imprimirCalendarioLimpeza() {
+      const estaNoGoogleSites = window.self !== window.top;
+      if (estaNoGoogleSites) {
+        window.open('https://sergiovmoura1972.github.io/novo-estilo/', '_blank');
+        return;
+      }
       const agora = new Date();
       const dataStr = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       const elData = document.getElementById('dataHoraImpressao');
@@ -1067,13 +1072,13 @@
             <div ${acaoClique} class="celula-dia-print h-14 sm:h-16 rounded-lg border ${estilo} p-1 sm:p-1.5 flex flex-col justify-between transition">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold">${dia}</span>
-                <span class="print-only text-[7.5pt] font-extrabold uppercase tracking-tight">${reserva.Status}</span>
+                <span class="print-only text-[7pt] font-extrabold uppercase tracking-tight">${reserva.Status}</span>
                 ${permitido && reserva.Status === 'Reservado' ? '<span class="no-print text-[9px] font-bold text-red-700">✕</span>' : ''}
               </div>
               <div class="leading-tight">
-                <div class="text-[9px] sm:text-[10px] font-bold">Ap ${reserva.Unidade} <span class="print-only font-normal text-[7.5pt]">(${reserva.Finalidade || 'Evento'})</span></div>
+                <div class="text-[9px] sm:text-[10px] font-bold">Ap ${reserva.Unidade} <span class="print-only font-normal text-[7pt]">(${reserva.Finalidade || 'Evento'})</span></div>
                 <div class="no-print text-[8px] sm:text-[9px] truncate">${reserva.Status}</div>
-                <div class="print-only text-[7pt] font-bold text-amber-950 leading-tight mt-0.5">${textoVespera}</div>
+                <div class="print-only text-[6.5pt] font-bold text-amber-950 leading-tight mt-0.5">${textoVespera}</div>
               </div>
             </div>`;
         }
@@ -1345,190 +1350,3 @@
           : (m.Status === 'Em Andamento' ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-amber-100 text-amber-800 border-amber-300');
 
         const corUrgencia = m.Urgencia === 'Emergência'
-          ? 'text-red-700 font-bold'
-          : (m.Urgencia === 'Alta' ? 'text-amber-700 font-semibold' : 'text-slate-500');
-
-        const fieldId = `parecer-${m.ID}`;
-        const valorAtualParecer = rascunhosLocais[fieldId] !== undefined ? rascunhosLocais[fieldId] : (m.ParecerAdm || '');
-
-        const controlesAdm = usuarioAtivo === 'ADMIN' ? `
-          <div class="mt-3 pt-2.5 border-t border-slate-200 space-y-2">
-            <textarea id="${fieldId}" rows="2" placeholder="Parecer / previsão da administração..."
-              class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none">${valorAtualParecer}</textarea>
-            <div class="flex gap-1.5 justify-end">
-              <button type="button" onclick="atualizarStatusManutencao('${m.ID}', 'Em Andamento')"
-                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold">
-                Em Andamento
-              </button>
-              <button type="button" onclick="atualizarStatusManutencao('${m.ID}', 'Concluído')"
-                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">
-                Concluir
-              </button>
-            </div>
-          </div>` : '';
-
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-indigo-950">${m.Categoria}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${corStatus}">${m.Status}</span>
-            </div>
-            <div class="text-xs text-slate-600">
-              <strong>Local:</strong> ${m.Local} • <span class="${corUrgencia}">Prioridade: ${m.Urgencia}</span>
-            </div>
-            <p class="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-100">${m.Descricao}</p>
-            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-400 pt-1">
-              <span>Solicitado por: <strong>${m.Unidade}</strong> (${m.Solicitante})</span>
-              <span>${formatarDataHoraExibicao(m.DataHora)}</span>
-            </div>
-            ${m.ParecerAdm ? `<div class="text-xs bg-indigo-50 text-indigo-900 px-2.5 py-1.5 rounded-lg border border-indigo-100"><strong>Retorno Adm:</strong> ${m.ParecerAdm}</div>` : ''}
-            ${controlesAdm}
-          </div>
-        `;
-      }).join('');
-    }
-
-    // --- MÓDULO 6: OUVIDORIA (EXCLUSIVO ADMINISTRAÇÃO) ---
-    async function registrarOuvidoria(e) {
-      e.preventDefault();
-      if (!usuarioAtivo) {
-        setStatusSync('Selecione seu Apartamento no topo primeiro!', 'bg-amber-400');
-        document.getElementById('selectUsuarioAtivo').focus();
-        return;
-      }
-
-      const isAnonimo = document.getElementById('ouvAnonimo').checked;
-      const remetenteDigitado = document.getElementById('ouvRemetente').value.trim();
-
-      const novaMensagem = {
-        _modulo: 'ouvidoria',
-        ID: 'OUV-' + Date.now(),
-        DataHora: dataHoraAgoraBR(),
-        Unidade: isAnonimo ? 'Confidencial' : (usuarioAtivo === 'ADMIN' ? 'Administração' : `Apto ${usuarioAtivo}`),
-        Remetente: isAnonimo ? 'Anônimo' : (remetenteDigitado || 'Morador'),
-        Tipo: document.getElementById('ouvTipo').value,
-        Assunto: document.getElementById('ouvAssunto').value.trim(),
-        Mensagem: document.getElementById('ouvMensagem').value.trim(),
-        Anonimo: isAnonimo ? 'Sim' : 'Não',
-        Status: 'Não Lida',
-        RespostaAdm: ''
-      };
-
-      mensagensOuvidoria.unshift(novaMensagem);
-      e.target.reset();
-      usuarioDigitando = false;
-      renderOuvidoria();
-      await enviarParaNuvem(novaMensagem);
-      setStatusSync('Mensagem enviada com sigilo à Administração!', 'bg-emerald-400');
-    }
-
-    async function marcarOuvidoriaLida(id) {
-      if (usuarioAtivo !== 'ADMIN') return;
-      const item = mensagensOuvidoria.find(o => o.ID === id);
-      if (!item) return;
-
-      const fieldId = `nota-ouv-${id}`;
-      const notaInput = document.getElementById(fieldId);
-      const textoNota = notaInput ? notaInput.value.trim() : (rascunhosLocais[fieldId] || item.RespostaAdm || '');
-
-      delete rascunhosLocais[fieldId];
-      item.Status = 'Analisada pelo Adm';
-      item.RespostaAdm = textoNota;
-      usuarioDigitando = false;
-
-      renderOuvidoria();
-      await enviarParaNuvem({
-        _modulo: 'ouvidoria',
-        ID: item.ID,
-        DataHora: item.DataHora,
-        Unidade: item.Unidade,
-        Remetente: item.Remetente,
-        Tipo: item.Tipo,
-        Assunto: item.Assunto,
-        Mensagem: item.Mensagem,
-        Anonimo: item.Anonimo,
-        Status: 'Analisada pelo Adm',
-        RespostaAdm: textoNota
-      });
-    }
-
-    async function excluirMensagemOuvidoria(id) {
-      if (usuarioAtivo !== 'ADMIN') return;
-      delete rascunhosLocais[`nota-ouv-${id}`];
-      mensagensOuvidoria = mensagensOuvidoria.filter(o => o.ID !== id);
-      usuarioDigitando = false;
-      renderOuvidoria();
-      await enviarParaNuvem({ _modulo: 'ouvidoria', _acao: 'delete', ID: id });
-    }
-
-    function renderOuvidoria() {
-      const painel = document.getElementById('painelOuvidoria');
-
-      if (usuarioAtivo !== 'ADMIN') {
-        const minhasEnviadas = usuarioAtivo
-          ? mensagensOuvidoria.filter(o => o.Unidade === `Apto ${usuarioAtivo}`).length
-          : 0;
-
-        painel.innerHTML = `
-          <div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-3">
-            <div class="text-3xl">🔒</div>
-            <h4 class="text-sm sm:text-base font-bold text-slate-800">Conteúdo Restrito à Administração</h4>
-            <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-              Para preservar a privacidade dos moradores, apenas o <strong>Síndico / Administração do Condomínio Novo Estilo</strong> tem acesso à leitura das críticas, sugestões e reclamações enviadas.
-            </p>
-            ${minhasEnviadas > 0 ? `<div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Você já enviou ${minhasEnviadas} mensagem(ns) identificada(s) pelo seu apartamento.</div>` : ''}
-          </div>
-        `;
-        return;
-      }
-
-      const lista = [...mensagensOuvidoria].reverse();
-      if (!lista.length) {
-        painel.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed">Nenhuma crítica, sugestão ou reclamação recebida até o momento.</div>`;
-        return;
-      }
-
-      painel.innerHTML = `<div class="space-y-3">` + lista.map(o => {
-        const lida = o.Status === 'Analisada pelo Adm';
-        const fieldId = `nota-ouv-${o.ID}`;
-        const valorAtualNota = rascunhosLocais[fieldId] !== undefined ? rascunhosLocais[fieldId] : (o.RespostaAdm || '');
-
-        return `
-          <div class="p-3.5 rounded-xl border ${lida ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/50 border-amber-300'} space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-indigo-950">${o.Tipo} — ${o.Assunto}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${lida ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">${o.Status}</span>
-            </div>
-            <p class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-100 leading-relaxed">${o.Mensagem}</p>
-            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500">
-              <span>Origem: <strong>${o.Unidade}</strong> (${o.Remetente})</span>
-              <span>${formatarDataHoraExibicao(o.DataHora)}</span>
-            </div>
-            ${o.RespostaAdm ? `<div class="text-xs bg-indigo-50 text-indigo-900 px-2.5 py-1.5 rounded-lg border border-indigo-100"><strong>Anotação salva:</strong> ${o.RespostaAdm}</div>` : ''}
-            <div class="pt-2 border-t border-slate-200 space-y-2">
-              <textarea id="${fieldId}" rows="2" placeholder="Digite ou dite aqui a anotação interna / providência tomada..."
-                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none">${valorAtualNota}</textarea>
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="excluirMensagemOuvidoria('${o.ID}')"
-                  class="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-[11px] font-semibold">
-                  Excluir
-                </button>
-                <button type="button" onclick="marcarOuvidoriaLida('${o.ID}')"
-                  class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">
-                  Salvar / Marcar como Analisada
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('') + `</div>`;
-    }
-
-    function formatarDataBR(dataISO) {
-      if (!dataISO) return '';
-      const [ano, mes, dia] = dataISO.split('-');
-      return `${dia}/${mes}/${ano}`;
-    }
-  </script>
-</body>
-</html>
