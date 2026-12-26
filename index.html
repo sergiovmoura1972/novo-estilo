@@ -195,7 +195,7 @@
 
         <div>
           <h1 class="text-lg sm:text-2xl font-bold tracking-tight leading-tight">Condomínio Ed. Res. Novo Estilo</h1>
-          <p class="text-indigo-200 text-xs sm:text-sm">Salão de Festas • Manutenção Predial • Ouvidoria</p>
+          <p class="text-indigo-200 text-xs sm:text-sm">Salão de Festas • Manutenção Predial • Ouvidoria • Cadastro</p>
         </div>
       </div>
 
@@ -226,8 +226,8 @@
       </div>
     </div>
 
-    <!-- NAVEGAÇÃO DE ABAS (6 MÓDULOS) -->
-    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
+    <!-- NAVEGAÇÃO DE ABAS (6 MÓDULOS + CADASTRO SEGURO) -->
+    <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 no-print">
       <button onclick="mudarAba('calendario')" id="tab-calendario" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
         1. Salão / Reserva
       </button>
@@ -245,6 +245,9 @@
       </button>
       <button onclick="mudarAba('ouvidoria')" id="tab-ouvidoria" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
         6. Críticas e Sugestões
+      </button>
+      <button type="button" onclick="abrirCadastroMoradores()" id="tab-cadastro" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+        7. Cadastro Condominial
       </button>
     </nav>
 
@@ -295,6 +298,9 @@
           <div>Domingo</div><div>Segunda</div><div>Terça</div><div>Quarta</div><div>Quinta</div><div>Sexta</div><div>Sábado</div>
         </div>
 
+        <div id="avisoCalendarioSync" role="status" class="rounded-lg border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2 text-xs font-medium mt-2">
+          Disponibilidade não confirmada. Aguarde a sincronização com a planilha. Se estiver visualizando uma prévia do arquivo, abra o <a href="https://sergiovmoura1972.github.io/novo-estilo/" target="_blank" rel="noopener noreferrer" class="underline font-bold no-print">portal publicado</a>.
+        </div>
         <div id="gradeCalendario" class="grid grid-cols-7 gap-1 sm:gap-1.5 mt-2"></div>
 
         <!-- LEGENDA + BOTÃO DE IMPRESSÃO A4 HORIZONTAL -->
@@ -306,8 +312,8 @@
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 border border-slate-400"></span> Concluído</span>
           </div>
 
-          <button type="button" onclick="imprimirCalendarioLimpeza()"
-            class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition"
+          <button type="button" id="btnImprimirCronograma" disabled onclick="imprimirCalendarioLimpeza()"
+            class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
             title="Imprimir este mês em folha A4 horizontal para orientação da equipe de limpeza">
             🖨️ Imprimir Cronograma (A4)
           </button>
@@ -382,8 +388,8 @@
             </div>
           </div>
 
-          <button type="submit" id="btnSalvarReserva"
-            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+          <button type="submit" id="btnSalvarReserva" disabled
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition disabled:opacity-50 disabled:cursor-not-allowed">
             Confirmar Reserva
           </button>
         </form>
@@ -687,6 +693,17 @@
   </main>
 
   <script>
+    // ÚNICA configuração nova: substitua o texto abaixo pela URL /exec do NOVO cadastro.
+    const CADASTRO_URL = 'https://script.google.com/macros/s/AKfycbxjId4CM3Yr3_TZOsz1ETPCk7EeEFY3ajEcECMsxCgFN5laZIJ4aG27nxVzcE6Ca7uU/exec';
+
+    function abrirCadastroMoradores() {
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(CADASTRO_URL)) {
+        alert('O Cadastro Condominial ainda não foi configurado pela administração.');
+        return;
+      }
+      window.open(CADASTRO_URL, '_blank', 'noopener,noreferrer');
+    }
+
     const API_URL = 'https://script.google.com/macros/s/AKfycbzYur8ubCIuZgh-2X5ZFl6_llWw-V8KxD6XAeYcceP9B0Ayz1-S5OKyF4ufnOVh1iDDXw/exec';
     const SENHA_ADMIN = 'novoestilo2026';
 
@@ -770,6 +787,7 @@
     let chamadosManutencao = [];
     let mensagensOuvidoria = [];
     let sincronizando = false;
+    let dadosSincronizados = false;
     let usuarioDigitando = false;
     let rascunhosLocais = {};
     let idPendenteCancelamento = null;
@@ -811,6 +829,10 @@
     });
 
     function imprimirCalendarioLimpeza() {
+      if (!dadosSincronizados || sincronizando) {
+        alert('Aguarde a sincronização com a planilha antes de imprimir.');
+        return;
+      }
       const estaNoGoogleSites = window.self !== window.top;
       if (estaNoGoogleSites) {
         window.open('https://sergiovmoura1972.github.io/novo-estilo/', '_blank');
@@ -966,7 +988,11 @@
       try {
         if (!silencioso) setStatusSync('Atualizando dados...', 'bg-amber-400 animate-ping');
         const res = await fetch(`${API_URL}?t=${Date.now()}`);
+        if (!res.ok) throw new Error('Conexão não confirmada.');
         const dados = await res.json();
+        if (!Array.isArray(dados) && (!dados || !Array.isArray(dados.reservas))) {
+          throw new Error('Resposta inválida da planilha de reservas.');
+        }
 
         if (silencioso && (usuarioDigitando || sincronizando)) return;
 
@@ -978,6 +1004,7 @@
           mensagensOuvidoria = (dados.ouvidoria || []).map(o => ({ ...o, ID: String(o.ID).trim() }));
         }
 
+        dadosSincronizados = true;
         renderCalendario();
         atualizarListasCheck();
         renderRelatorio();
@@ -985,12 +1012,16 @@
         renderOuvidoria();
         setStatusSync('Sincronizado em tempo real', 'bg-emerald-400');
       } catch (err) {
+        dadosSincronizados = false;
+        renderCalendario();
         setStatusSync('Erro de conexão com a planilha', 'bg-red-400');
       }
     }
 
     async function enviarParaNuvem(payload) {
       sincronizando = true;
+      dadosSincronizados = false;
+      renderCalendario();
       setStatusSync('Salvando na planilha...', 'bg-amber-400 animate-ping');
       try {
         await fetch(API_URL, {
@@ -1004,11 +1035,14 @@
           if (!usuarioDigitando) {
             await carregarDadosDaNuvem();
           } else {
-            setStatusSync('Sincronizado em tempo real', 'bg-emerald-400');
+            setStatusSync('Aguardando sincronização...', 'bg-amber-400');
           }
         }, 2800);
       } catch (e) {
         sincronizando = false;
+        dadosSincronizados = false;
+        renderCalendario();
+        setStatusSync('Erro de conexão com a planilha', 'bg-red-400');
       }
     }
 
@@ -1043,6 +1077,10 @@
       const primeiroDiaSemana = new Date(info.ano, info.mes, 1).getDay();
       const totalDias = new Date(info.ano, info.mes + 1, 0).getDate();
       const grade = document.getElementById('gradeCalendario');
+      const disponibilidadeConfirmada = dadosSincronizados && !sincronizando;
+      document.getElementById('avisoCalendarioSync').classList.toggle('hidden', disponibilidadeConfirmada);
+      document.getElementById('btnSalvarReserva').disabled = !disponibilidadeConfirmada;
+      document.getElementById('btnImprimirCronograma').disabled = !disponibilidadeConfirmada;
       grade.innerHTML = '';
 
       for (let i = 0; i < primeiroDiaSemana; i++) {
@@ -1051,6 +1089,14 @@
 
       for (let dia = 1; dia <= totalDias; dia++) {
         const dataISO = `${info.ano}-${String(info.mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        if (!disponibilidadeConfirmada) {
+          grade.innerHTML += `
+            <div class="celula-dia-print h-14 sm:h-16 rounded-lg border border-slate-300 bg-slate-100 p-1 sm:p-1.5 flex flex-col justify-between text-left">
+              <span class="text-xs font-bold text-slate-700">${dia}</span>
+              <span class="text-[9px] sm:text-[10px] font-medium text-slate-600">A confirmar</span>
+            </div>`;
+          continue;
+        }
         const reserva = reservas.find(r => r.Data === dataISO);
 
         if (!reserva) {
@@ -1093,6 +1139,7 @@
     }
 
     function selecionarData(dataISO) {
+      if (!dadosSincronizados || sincronizando) return;
       document.getElementById('resData').value = dataISO;
       if (!usuarioAtivo) {
         document.getElementById('selectUsuarioAtivo').focus();
@@ -1103,6 +1150,10 @@
 
     async function registrarReserva(e) {
       e.preventDefault();
+      if (!dadosSincronizados || sincronizando) {
+        alert('Não foi possível confirmar a disponibilidade. Aguarde a sincronização antes de reservar.');
+        return;
+      }
       if (!usuarioAtivo) {
         setStatusSync('Selecione seu Apartamento no topo primeiro!', 'bg-amber-400');
         document.getElementById('selectUsuarioAtivo').focus();
